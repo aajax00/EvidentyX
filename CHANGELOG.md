@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Corrigé
+
+- Version publiée : plus de zoom de la page (Ctrl + molette, Ctrl +/−/0) ni de menu « Inspecter l'élément » du moteur web, sauf dans les champs de saisie ; inchangé en développement.
+
 ### Modifié
 
 - Barre de titre intégrée : fenêtre sans barre système, l'en-tête sert à déplacer la fenêtre (double-clic : agrandir) et porte les boutons réduire, agrandir et fermer. Horloge de la barre d'état en heure locale avec son décalage (« 16:19:18 UTC+1 »). Version affichée une seule fois, dans la barre d'état.
