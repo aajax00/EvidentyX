@@ -1,0 +1,47 @@
+name: Proposer une fonctionnalité
+description: Une idée pour améliorer EVIDENTYX.
+title: "[Fonctionnalité] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Consultez d'abord la [feuille de route](https://github.com/aajax00/EvidentyX/blob/main/docs/feuille-de-route.md) : votre idée y est peut-être déjà prévue.
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Besoin
+      description: Quel problème d'enquête cherchez-vous à résoudre ? Dans quel contexte ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Proposition
+      description: Ce que l'application devrait faire, du point de vue de l'analyste.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+      description: Contournements actuels, autres outils.
+  - type: dropdown
+    id: domaine
+    attributes:
+      label: Domaine
+      options:
+        - Import et formats de preuves
+        - Chronologie, filtres, corrélation
+        - Graphe
+        - Détection
+        - Rapports et exports
+        - Interface et ergonomie
+        - Autre
+  - type: checkboxes
+    id: principes
+    attributes:
+      label: Principes du projet
+      options:
+        - label: La proposition reste hors ligne, déterministe et explicable.
+          required: true

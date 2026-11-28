@@ -4,6 +4,11 @@
 
 **Plateforme d'investigation numérique et de reconstruction d'incidents**
 
+[![Publication](https://img.shields.io/github/v/release/aajax00/EvidentyX?include_prereleases&label=version)](https://github.com/aajax00/EvidentyX/releases)
+[![Intégration continue](https://github.com/aajax00/EvidentyX/actions/workflows/ci.yml/badge.svg)](https://github.com/aajax00/EvidentyX/actions/workflows/ci.yml)
+[![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
+![Plateformes](https://img.shields.io/badge/plateformes-Linux%20%7C%20Windows%20%7C%20macOS-informational)
+
 > *Chaque trace. Chaque connexion. Chaque vérité.*
 
 EVIDENTYX est une application de bureau open source, multiplateforme (Linux, Windows, macOS) et fonctionnant entièrement hors ligne. Elle transforme des preuves numériques fragmentées (journaux, captures réseau) en enquêtes structurées, chronologiques et explicables.
@@ -12,6 +17,19 @@ EVIDENTYX est une application de bureau open source, multiplateforme (Linux, Win
 - **Explicable** : chaque corrélation et chaque détection renvoie aux événements sources qui la justifient.
 - **Respectueuse des preuves** : les fichiers sources ne sont jamais modifiés ; leur intégrité est garantie par SHA-256.
 - **Locale** : aucune télémétrie, aucun compte, aucun envoi de données.
+
+## Fonctionnalités
+
+| Domaine | Disponible |
+|---|---|
+| Enquêtes | Création, archivage (lecture seule), recherche, tableau de bord |
+| Preuves | Ajout par sélection ou glisser-déposer, empreinte SHA-256, vérification d'intégrité, fichiers jamais modifiés |
+| Formats | JSON / JSON Lines, CSV, Syslog (RFC 3164, 5424), journaux d'accès Apache et Nginx, PCAP / PCAPNG |
+| Chronologie | Liste virtualisée (millions d'événements), filtres, fuseau local ou UTC, heures incertaines signalées, détail avec texte brut et position dans la preuve |
+| Corrélation | Regroupements par adresse, compte, hôte ou flux réseau ; pivots en un clic |
+| Graphe | Entités illustrées (poste, Internet, serveur, compte), relations nommées, inspecteur, isolation |
+| Détection | Moteur de règles versionnées et déterministes (force brute, pulvérisation de mots de passe, balayage) — affichage à venir |
+| Aide | Guide d'utilisation intégré |
 
 ## État du projet
 
@@ -68,6 +86,13 @@ cargo test --workspace
 - [Contribuer](CONTRIBUTING.md)
 - [Politique de sécurité](SECURITY.md)
 - [Journal des modifications](CHANGELOG.md)
+
+## Contribuer et signaler
+
+- Un bug ? [Ouvrir un rapport](https://github.com/aajax00/EvidentyX/issues/new?template=bug.yml).
+- Une idée ? [Proposer une fonctionnalité](https://github.com/aajax00/EvidentyX/issues/new?template=fonctionnalite.yml).
+- Une faille de sécurité ? Voir la [politique de sécurité](SECURITY.md), jamais d'issue publique.
+- Contribuer au code : [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

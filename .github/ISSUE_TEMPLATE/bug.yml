@@ -1,0 +1,70 @@
+name: Signaler un bug
+description: Un comportement incorrect, une erreur ou un plantage.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème.
+        **N'envoyez jamais de preuve réelle ni de donnée sensible** : décrivez ou anonymisez.
+        Faille de sécurité ? Suivez plutôt la [politique de sécurité](https://github.com/aajax00/EvidentyX/blob/main/SECURITY.md).
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il ?
+      description: Décrivez le problème en quelques phrases.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir l'enquête…
+        2. Ajouter la preuve (format : CSV, PCAP…)
+        3. Cliquer sur…
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: observe
+    attributes:
+      label: Résultat observé
+      description: Message d'erreur exact, capture d'écran si utile.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'EVIDENTYX
+      description: Affichée dans la barre d'état et dans Paramètres › À propos.
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: systeme
+    attributes:
+      label: Système
+      options:
+        - Linux
+        - Windows
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: paquet
+    attributes:
+      label: Paquet ou mode d'installation
+      placeholder: ".deb, .AppImage, .msi, compilé depuis les sources…"
+  - type: textarea
+    id: journaux
+    attributes:
+      label: Journaux ou détails techniques
+      description: Sortie du terminal, rapport d'analyse… (anonymisés).
+      render: text
