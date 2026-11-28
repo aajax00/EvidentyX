@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getEntityLinks, toCommandError, type EntityKind, type EntityLink, type EventFilter } from "../api";
 import type { Pivot } from "./GroupsView";
 import { useRouter } from "../shell/router";
+import { Globe, Monitor, Server, User, type LucideIcon } from "lucide-react";
 import { Button, Spinner, useToast } from "../components/ui";
 
 /** Liens affichés au plus (les plus fréquents). */
@@ -54,6 +55,48 @@ export function readingHints(kind: EntityKind, edges: Edge[], selfId: string): s
   if (inc >= 5) hints.push(`Reçoit des connexions de ${inc} adresses : serveur exposé, ou cible d'un trafic à examiner.`);
   return hints;
 }
+
+/** Adresse privée ou locale (RFC 1918, boucle locale, IPv6 locale) : un poste du réseau interne. */
+export function isInternalIp(ip: string): boolean {
+  if (ip.includes(":")) return /^(::1$|f[cd]|fe[89ab])/i.test(ip);
+  const [a, b] = ip.split(".").map(Number);
+  return a === 10 || a === 127 || (a === 172 && b! >= 16 && b! <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
+}
+
+/** Illustration d'une entité, à la manière d'un schéma réseau (icônes Lucide, ISC). */
+type Visual = "internal" | "external" | "host" | "user";
+const VISUALS: Record<Visual, { label: string; color: string; css: string; icon: LucideIcon; path: string }> = {
+  internal: {
+    label: "Poste interne",
+    color: "#3d8ff0",
+    css: "var(--color-accent)",
+    icon: Monitor,
+    path: "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 21h8 M12 17v4",
+  },
+  external: {
+    label: "Adresse externe",
+    color: "#f0696a",
+    css: "var(--color-danger)",
+    icon: Globe,
+    path: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+  },
+  host: {
+    label: "Hôte (journal)",
+    color: "#4fb6e0",
+    css: "var(--color-info)",
+    icon: Server,
+    path: "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z M6 6h.01 M6 18h.01",
+  },
+  user: {
+    label: "Compte",
+    color: "#e0a548",
+    css: "var(--color-warning)",
+    icon: User,
+    path: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
+  },
+};
+const visualOf = (n: { kind: EntityKind; name: string }): Visual =>
+  n.kind === "ip" ? (isInternalIp(n.name) ? "internal" : "external") : n.kind;
 
 /** Écart entre la disposition calculée et le monde du canevas (nœuds de 30 px). */
 const SPREAD = 1.9;
@@ -312,7 +355,8 @@ export function EntityGraph({
 
       for (const n of graph!.nodes) {
         if (!k[n.kind]) continue;
-        const color = KIND[n.kind].color;
+        const look = VISUALS[visualOf(n)];
+        const color = look.color;
         const isSel = n.id === sel;
         const inIso = isoSet?.has(n.id) ?? false;
         ctx.save();
@@ -320,25 +364,22 @@ export function EntityGraph({
         ctx.fillStyle = "#111620";
         ctx.strokeStyle = isSel ? "#ffffff" : inIso ? "#f0696a" : color;
         ctx.lineWidth = isSel ? 2.2 : inIso ? 2 : 1.4;
-        if (n.kind === "ip") {
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y - 16);
-          ctx.lineTo(n.x + 16, n.y);
-          ctx.lineTo(n.x, n.y + 16);
-          ctx.lineTo(n.x - 16, n.y);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          ctx.fillRect(n.x - 15, n.y - 15, 30, 30);
-          ctx.strokeRect(n.x - 15, n.y - 15, 30, 30);
-        }
-        ctx.fillStyle = color;
-        ctx.fillRect(n.x - 3, n.y - 3, 6, 6);
+        // Carreau, puis l'illustration (icône 24 px ramenée à 20 px).
+        ctx.fillRect(n.x - 17, n.y - 17, 34, 34);
+        ctx.strokeRect(n.x - 17, n.y - 17, 34, 34);
+        ctx.save();
+        ctx.translate(n.x - 10, n.y - 10);
+        ctx.scale(20 / 24, 20 / 24);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke(new Path2D(look.path));
+        ctx.restore();
         ctx.font = '600 11px "IBM Plex Mono", monospace';
         ctx.fillStyle = "#e4e8ef";
         ctx.textAlign = "center";
-        ctx.fillText(n.name.length > 22 ? `${n.name.slice(0, 21)}…` : n.name, n.x, n.y + 29);
+        ctx.fillText(n.name.length > 22 ? `${n.name.slice(0, 21)}…` : n.name, n.x, n.y + 31);
         ctx.restore();
       }
       ctx.restore();
@@ -469,9 +510,10 @@ export function EntityGraph({
     <div className="entity-graph">
       <p className="graph-help">
         Chaque forme est une <strong>entité</strong> citée dans les événements retenus par les filtres :{" "}
-        <span className="graph-help__ip">losange rouge</span> = adresse IP,{" "}
-        <span className="graph-help__host">carré bleu</span> = hôte (machine qui a écrit le journal),{" "}
-        <span className="graph-help__user">carré ambre</span> = compte utilisateur. Un trait relie deux entités citées dans
+        <span className="graph-help__host">écran bleu</span> = poste à adresse interne,{" "}
+        <span className="graph-help__ip">globe rouge</span> = adresse externe (Internet),{" "}
+        <span className="graph-help__info">serveur cyan</span> = hôte qui a écrit le journal,{" "}
+        <span className="graph-help__user">silhouette ambre</span> = compte utilisateur. Un trait relie deux entités citées dans
         les mêmes événements, avec leur nombre : <strong>connexion</strong> (adresse source → adresse destination),{" "}
         <strong>depuis</strong> (compte → adresse d'où il a été utilisé), <strong>vue par</strong> (adresse → hôte qui
         l'a journalisée). C'est un relevé des journaux, pas une conclusion.{" "}
@@ -517,12 +559,15 @@ export function EntityGraph({
             </button>
           </div>
           <div className="graph-legend" aria-hidden="true">
-            {(Object.keys(KIND) as EntityKind[]).map((k) => (
-              <span key={k} className="graph-legend__item">
-                <span className={`graph-legend__swatch graph-legend__swatch--${k}`} style={{ background: KIND[k].css }} />
-                {KIND[k].label}
-              </span>
-            ))}
+            {(Object.keys(VISUALS) as Visual[]).map((v) => {
+              const L = VISUALS[v];
+              return (
+                <span key={v} className="graph-legend__item">
+                  <L.icon size={12} color={L.css} aria-hidden="true" />
+                  {L.label}
+                </span>
+              );
+            })}
           </div>
           {/* Équivalent accessible du canevas : chaque entité est sélectionnable au clavier. */}
           <ul className="sr-only" aria-label="Entités du graphe">
@@ -539,7 +584,11 @@ export function EntityGraph({
         <section className="ui-panel graph-inspector" aria-label="Inspecteur d'entité">
           <header className="ui-panel__header">
             <h3 className="ui-panel__title">Inspecteur d'entité</h3>
-            {selected && <span className={`ui-badge ui-badge--${selected.kind === "ip" ? "danger" : selected.kind === "user" ? "warning" : "accent"}`}>{KIND[selected.kind].label}</span>}
+            {selected && (
+              <span className={`ui-badge ui-badge--${{ internal: "accent", external: "danger", host: "info", user: "warning" }[visualOf(selected)]}`}>
+                {VISUALS[visualOf(selected)].label}
+              </span>
+            )}
           </header>
           <div className="ui-panel__body graph-inspector__body">
             {!selected ? (
