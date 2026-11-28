@@ -10,6 +10,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).
 - Détections dans l'interface : onglet « Détections » de la chronologie avec répartition par gravité (filtrable), règle et version, adresse source, période, nombre d'événements et pic ; un clic affiche les événements justificatifs dans la chronologie. Section du guide décrivant les règles. L'entrée « Détections — phase 4 » de la navigation disparaît.
+### Corrigé
+
+- Version publiée : plus de zoom de la page (Ctrl + molette, Ctrl +/−/0) ni de menu « Inspecter l'élément » du moteur web, sauf dans les champs de saisie ; inchangé en développement.
 
 ### Modifié
 
