@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Modifié
+
+- Graphe : chaque entité est illustrée comme dans un schéma réseau — écran (poste à adresse interne), globe (adresse externe), serveur (hôte qui a écrit le journal), silhouette (compte) ; légende, aide et guide mis à jour.
+
 ### Ajouté
 
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).

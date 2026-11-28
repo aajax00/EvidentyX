@@ -161,19 +161,15 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
               Le graphe dessine <strong>ce que les journaux disent</strong>, sans rien en déduire : qui apparaît avec qui,
               et combien de fois. Il suit les filtres de la chronologie.
             </p>
-            <h4 className="guide-subtitle">Les formes : les entités</h4>
+            <h4 className="guide-subtitle">Les icônes : les entités</h4>
             <dl className="guide-terms">
-              <dt>
-                <span className="guide-shape guide-shape--ip" aria-hidden="true" /> Losange rouge
-              </dt>
-              <dd>Une adresse IP.</dd>
-              <dt>
-                <span className="guide-shape guide-shape--host" aria-hidden="true" /> Carré bleu
-              </dt>
+              <dt>Écran bleu</dt>
+              <dd>Une adresse IP interne (réseau privé : 10.x, 172.16–31.x, 192.168.x…) : un poste ou un serveur de l'organisation.</dd>
+              <dt>Globe rouge</dt>
+              <dd>Une adresse IP externe : un correspondant sur Internet.</dd>
+              <dt>Serveur cyan</dt>
               <dd>Un hôte : la machine qui a écrit le journal (le serveur qui a enregistré la connexion, par exemple).</dd>
-              <dt>
-                <span className="guide-shape guide-shape--user" aria-hidden="true" /> Carré ambre
-              </dt>
+              <dt>Silhouette ambre</dt>
               <dd>Un compte utilisateur.</dd>
             </dl>
             <h4 className="guide-subtitle">Les traits : les relations</h4>

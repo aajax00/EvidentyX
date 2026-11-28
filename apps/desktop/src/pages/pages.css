@@ -891,28 +891,6 @@
   margin-top: var(--space-1);
 }
 
-.guide-shape {
-  display: inline-block;
-  flex: none;
-  width: 11px;
-  height: 11px;
-  background: var(--color-surface);
-  border: 1.5px solid;
-}
-
-.guide-shape--ip {
-  border-color: var(--color-danger);
-  transform: rotate(45deg) scale(0.85);
-}
-
-.guide-shape--host {
-  border-color: var(--color-accent);
-}
-
-.guide-shape--user {
-  border-color: var(--color-warning);
-}
-
 .guide-note {
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface-sunken);
