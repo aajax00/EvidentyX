@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 ### Modifié
 
 - Titre « EVIDENTYX » en police BBH Bartle (embarquée, SIL OFL 1.1), X en bleu. « À propos » intégré aux Paramètres, organisés en sections (Animations, Interface, Liste des enquêtes, Données, Raccourcis, À propos : icône, version, auteur, guide, dépôt, principes).
+- Graphe : chaque entité est illustrée comme dans un schéma réseau — écran (poste à adresse interne), globe (adresse externe), serveur (hôte qui a écrit le journal), silhouette (compte) ; légende, aide et guide mis à jour.
 
 ### Ajouté
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Signaler une faille de sécurité
+    url: https://github.com/aajax00/EvidentyX/blob/main/SECURITY.md
+    about: Ne publiez pas de faille dans une issue publique ; suivez la politique de sécurité.
+  - name: Guide d'utilisation
+    url: https://github.com/aajax00/EvidentyX/blob/main/docs/feuille-de-route.md
+    about: Feuille de route et documentation du projet.

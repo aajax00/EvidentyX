@@ -645,6 +645,10 @@ button.groups__row:hover {
   color: var(--color-accent);
 }
 
+.graph-help__info {
+  color: var(--color-info);
+}
+
 .graph-help__user {
   color: var(--color-warning);
 }
