@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Modifié
 
+- Barre de titre intégrée : fenêtre sans barre système, l'en-tête sert à déplacer la fenêtre (double-clic : agrandir) et porte les boutons réduire, agrandir et fermer. Horloge de la barre d'état en heure locale avec son décalage (« 16:19:18 UTC+1 »). Version affichée une seule fois, dans la barre d'état.
 - Titre « EVIDENTYX » en police BBH Bartle (embarquée, SIL OFL 1.1), X en bleu. « À propos » intégré aux Paramètres, organisés en sections (Animations, Interface, Liste des enquêtes, Données, Raccourcis, À propos : icône, version, auteur, guide, dépôt, principes).
 - Graphe : chaque entité est illustrée comme dans un schéma réseau — écran (poste à adresse interne), globe (adresse externe), serveur (hôte qui a écrit le journal), silhouette (compte) ; légende, aide et guide mis à jour.
 

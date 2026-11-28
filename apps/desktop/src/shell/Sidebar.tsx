@@ -1,6 +1,5 @@
 import { FileSearch } from "lucide-react";
 import { cx } from "../components/ui/cx";
-import { useEngine } from "../engine";
 import { useInvestigations } from "../investigations/InvestigationsProvider";
 import { BrandLogo } from "./BrandLogo";
 import { NAVIGATION, type NavItem, type SectionId } from "./navigation";
@@ -20,7 +19,6 @@ export function Sidebar({ collapsed }: SidebarProps) {
   const openId = route.page === "investigation" || route.page === "timeline" ? route.id : null;
   const active = all.filter((i) => i.status === "active");
   const recent = active.slice(0, RECENT_COUNT);
-  const engine = useEngine();
 
   return (
     <aside className={cx("shell-sidebar", collapsed && "shell-sidebar--collapsed")}>
@@ -81,12 +79,6 @@ export function Sidebar({ collapsed }: SidebarProps) {
         )}
       </nav>
 
-      {!collapsed && (
-        <div className="shell-sidebar__footer mono">
-          {engine.kind === "ready" ? `EVIDENTYX v${engine.info.appVersion}` : "EVIDENTYX"}
-          <span>Hors ligne · aucune télémétrie</span>
-        </div>
-      )}
     </aside>
   );
 }

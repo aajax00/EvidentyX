@@ -113,22 +113,6 @@
   color: var(--color-accent);
 }
 
-.shell-sidebar__footer {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  flex: none;
-  background: var(--color-surface-sunken);
-  border-top: var(--border-width) solid var(--color-border);
-  font-size: var(--text-2xs);
-  color: var(--color-text-muted);
-}
-
-.shell-sidebar__footer span {
-  color: var(--color-text-subtle);
-}
-
 /* ——— Logo ——— */
 
 .brand-logo,
@@ -616,4 +600,34 @@ button.shell-nav-item--active:hover {
   .shell-statusbar__item--secondary {
     display: none;
   }
+}
+
+/* ——— Boutons de fenêtre (barre de titre intégrée à l'en-tête) ——— */
+
+.shell-window {
+  display: flex;
+  align-self: stretch;
+  margin-right: calc(-1 * var(--space-3));
+  margin-left: var(--space-2);
+}
+
+.shell-window__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.shell-window__btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.shell-window__btn--close:hover {
+  background: #c42b1c;
+  color: #ffffff;
 }

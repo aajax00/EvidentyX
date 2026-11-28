@@ -1,4 +1,5 @@
-import { PanelLeft, Search } from "lucide-react";
+import { Minus, PanelLeft, Search, Square, X } from "lucide-react";
+import { isTauri } from "../api";
 import { useInvestigations } from "../investigations/InvestigationsProvider";
 import { Kbd } from "./Kbd";
 import { SECTION_TITLES } from "./navigation";
@@ -23,7 +24,8 @@ export function Header({ onOpenPalette, collapsed, onToggleSidebar }: HeaderProp
     .reduce<(typeof all)[number] | undefined>((best, i) => (!best || i.updatedAt > best.updatedAt ? i : best), undefined);
 
   return (
-    <header className="shell-header">
+    // La barre d'en-tête sert de barre de titre (fenêtre sans décorations) : on la saisit pour déplacer la fenêtre.
+    <header className="shell-header" data-tauri-drag-region>
       <button
         type="button"
         className="shell-header__icon"
@@ -83,6 +85,26 @@ export function Header({ onOpenPalette, collapsed, onToggleSidebar }: HeaderProp
         <span>Palette</span>
         <Kbd shortcut="mod+k" />
       </button>
+      {isTauri() && <WindowControls />}
     </header>
+  );
+}
+
+/** Boutons de la fenêtre (réduire, agrandir, fermer), la barre système étant masquée. */
+function WindowControls() {
+  const act = (op: "minimize" | "toggleMaximize" | "close") => () =>
+    void import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow()[op]());
+  return (
+    <div className="shell-window">
+      <button type="button" className="shell-window__btn" aria-label="Réduire" title="Réduire" onClick={act("minimize")}>
+        <Minus size={14} aria-hidden="true" />
+      </button>
+      <button type="button" className="shell-window__btn" aria-label="Agrandir ou restaurer" title="Agrandir" onClick={act("toggleMaximize")}>
+        <Square size={12} aria-hidden="true" />
+      </button>
+      <button type="button" className="shell-window__btn shell-window__btn--close" aria-label="Fermer" title="Fermer" onClick={act("close")}>
+        <X size={15} aria-hidden="true" />
+      </button>
+    </div>
   );
 }
