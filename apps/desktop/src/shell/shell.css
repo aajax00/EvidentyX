@@ -91,7 +91,7 @@
 }
 
 .shell-sidebar__logo {
-  width: 52px;
+  width: 44px;
   flex: none;
 }
 
@@ -100,10 +100,12 @@
 }
 
 .shell-sidebar__wordmark {
-  font-size: 14px;
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.14em;
+  font-family: var(--font-brand);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
   white-space: nowrap;
+  overflow: hidden;
 }
 
 /* Le X de la marque, en bleu */

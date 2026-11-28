@@ -596,33 +596,7 @@
 
 /* ——— À propos ——— */
 
-.about-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-6) var(--space-8);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-}
 
-.about-hero__logo {
-  width: 170px;
-  flex: none;
-}
-
-.about-hero__title {
-  font-size: var(--text-2xl);
-  letter-spacing: 0.12em;
-  margin-bottom: var(--space-1);
-}
-
-.about-hero__motto {
-  margin-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
 
 /* Icône d'enquête dans les listes */
 .data-table__name-cell {
@@ -891,32 +865,148 @@
   margin-top: var(--space-1);
 }
 
-.guide-shape {
-  display: inline-block;
-  flex: none;
-  width: 11px;
-  height: 11px;
-  background: var(--color-surface);
-  border: 1.5px solid;
-}
-
-.guide-shape--ip {
-  border-color: var(--color-danger);
-  transform: rotate(45deg) scale(0.85);
-}
-
-.guide-shape--host {
-  border-color: var(--color-accent);
-}
-
-.guide-shape--user {
-  border-color: var(--color-warning);
-}
-
 .guide-note {
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface-sunken);
   border-left: 2px solid var(--color-border-strong);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* ——— Paramètres : sections à gauche ——— */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  background: var(--color-surface-alpha);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.settings-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-nav__item:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.settings-nav__item--active,
+.settings-nav__item--active:hover {
+  background: var(--color-accent-subtle);
+  border-left-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ——— À propos ——— */
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.about__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.about__icon {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.about__name {
+  font-family: var(--font-brand);
+  font-size: 22px;
+  letter-spacing: 0.12em;
+}
+
+.about__x {
+  color: var(--color-accent);
+}
+
+.about__meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.about__author {
+  color: var(--color-accent);
+}
+
+.about__action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.about__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.about__principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.about__principles dt {
+  font-weight: var(--weight-semibold);
+}
+
+.about__principles dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.about__footer {
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
 }
