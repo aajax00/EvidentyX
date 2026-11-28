@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Modifié
+
+- Barre de titre intégrée : fenêtre sans barre système, l'en-tête sert à déplacer la fenêtre (double-clic : agrandir) et porte les boutons réduire, agrandir et fermer. Horloge de la barre d'état en heure locale avec son décalage (« 16:19:18 UTC+1 »). Version affichée une seule fois, dans la barre d'état.
+
 ### Ajouté
 
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).

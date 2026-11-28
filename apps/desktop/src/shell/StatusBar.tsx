@@ -4,7 +4,12 @@ import { useEngine } from "../engine";
 import { useInvestigations } from "../investigations/InvestigationsProvider";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const utcClock = (d: Date) => `UTC ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+/** Heure locale avec son décalage (« 16:19:18 UTC+1 »). */
+const localClock = (d: Date) => {
+  const off = -d.getTimezoneOffset();
+  const zone = off === 0 ? "UTC" : `UTC${off > 0 ? "+" : "−"}${Math.floor(Math.abs(off) / 60)}${Math.abs(off) % 60 ? `:${pad(Math.abs(off) % 60)}` : ""}`;
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${zone}`;
+};
 
 /** Barre d'état : version, base locale, nombre d'enquêtes, horloge UTC. Les anomalies seules sont colorées. */
 export function StatusBar() {
@@ -30,7 +35,7 @@ export function StatusBar() {
 
   const engineText =
     engine.kind === "ready"
-      ? `EVIDENTYX v${engine.info.appVersion} · moteur ${engine.info.engineVersion}`
+      ? `EVIDENTYX v${engine.info.appVersion}`
       : engine.kind === "loading"
         ? "Moteur : connexion…"
         : "Moteur indisponible";
@@ -63,7 +68,7 @@ export function StatusBar() {
       <div className="shell-statusbar__group">
         <span className="shell-statusbar__item shell-statusbar__item--secondary">Hors ligne · aucune télémétrie</span>
         <span className="shell-statusbar__sep shell-statusbar__item--secondary" aria-hidden="true" />
-        <span className="shell-statusbar__item mono">{utcClock(now)}</span>
+        <span className="shell-statusbar__item mono">{localClock(now)}</span>
       </div>
     </footer>
   );
