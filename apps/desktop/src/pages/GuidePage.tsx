@@ -10,6 +10,7 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string }> = [
   { id: "guide-regroupements", title: "Regroupements et pivots" },
   { id: "guide-graphe", title: "Graphe des entités" },
   { id: "guide-detections", title: "Détections" },
+  { id: "guide-audit", title: "Journal d'audit" },
   { id: "guide-raccourcis", title: "Raccourcis clavier" },
   { id: "guide-confidentialite", title: "Confidentialité" },
 ];
@@ -251,6 +252,18 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
             <p className="guide-note">
               Une détection signale un comportement à vérifier, pas une compromission avérée. Les filtres de la chronologie ne
               s'appliquent pas à cette liste.
+            </p>
+          </Section>
+
+          <Section id="guide-audit" title="Journal d'audit">
+            <p>
+              Chaque action sur une enquête (création, changement de statut, ajout, analyse, vérification et retrait de
+              preuve) est enregistrée avec sa date dans le panneau <strong>Journal d'audit</strong> de l'enquête. Chaque
+              entrée contient l'empreinte SHA-256 de la précédente : modifier ou retirer une entrée casse la chaîne.
+            </p>
+            <p className="guide-note">
+              La chaîne est revérifiée à chaque affichage. « Chaîne rompue à l'entrée #n » signifie que la base a été
+              modifiée hors de l'application à partir de cette entrée.
             </p>
           </Section>
 

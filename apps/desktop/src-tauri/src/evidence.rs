@@ -181,6 +181,54 @@ pub fn remove_evidence(state: tauri::State<'_, AppState>, id: i64) -> CommandRes
     state.with_storage(|s| Ok(s.remove_evidence(EvidenceId::new(id))?))
 }
 
+/// Miroir TypeScript : `AuditEntry` dans `apps/desktop/src/api.ts`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AuditEntryDto {
+    pub id: i64,
+    /// Millisecondes Unix UTC.
+    pub at: i64,
+    pub action: String,
+    pub detail: String,
+    pub hash: String,
+}
+
+/// Miroir TypeScript : `AuditLog` dans `apps/desktop/src/api.ts`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AuditLogDto {
+    pub entries: Vec<AuditEntryDto>,
+    /// Première entrée dont l'empreinte ne correspond pas (`None` : chaîne intègre).
+    pub broken_at: Option<i64>,
+}
+
+/// Journal d'audit d'une enquête, avec vérification de toute la chaîne.
+#[tauri::command(async)]
+pub fn audit_log(
+    state: tauri::State<'_, AppState>,
+    investigation_id: i64,
+) -> CommandResult<AuditLogDto> {
+    let id = InvestigationId::new(investigation_id);
+    state.with_storage(|s| {
+        let check = s.verify_audit(id)?;
+        let entries = s
+            .audit_log(id)?
+            .into_iter()
+            .map(|e| AuditEntryDto {
+                id: e.id,
+                at: e.at.unix_millis(),
+                action: e.action,
+                detail: e.detail,
+                hash: e.hash,
+            })
+            .collect();
+        Ok(AuditLogDto {
+            entries,
+            broken_at: check.broken_at,
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

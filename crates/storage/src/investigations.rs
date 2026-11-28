@@ -1,5 +1,6 @@
 //! Persistance des enquêtes.
 
+use crate::audit::AuditAction;
 use crate::error::{Result, StorageError};
 use crate::Storage;
 use evidentyx_core::{
@@ -53,7 +54,8 @@ impl Storage {
         description: &InvestigationDescription,
     ) -> Result<Investigation> {
         let now = self.clock.now();
-        self.conn.execute(
+        let tx = self.conn.transaction()?;
+        tx.execute(
             "INSERT INTO investigations (name, description, status, created_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, ?4)",
             params![
@@ -63,7 +65,16 @@ impl Storage {
                 now.unix_millis()
             ],
         )?;
-        self.investigation(InvestigationId::new(self.conn.last_insert_rowid()))
+        let id = InvestigationId::new(tx.last_insert_rowid());
+        crate::audit::append(
+            &tx,
+            now,
+            id,
+            AuditAction::InvestigationCreated,
+            name.as_str(),
+        )?;
+        tx.commit()?;
+        self.investigation(id)
     }
 
     /// Renvoie l'enquête demandée, ou `StorageError::NotFound`.
@@ -135,10 +146,13 @@ impl Storage {
         let current = self.investigation(id)?;
         let status = current.status.transition_to(target)?;
         let now = self.modification_time(current.updated_at);
-        self.conn.execute(
+        let tx = self.conn.transaction()?;
+        tx.execute(
             "UPDATE investigations SET status = ?1, updated_at = ?2 WHERE id = ?3",
             params![status.as_str(), now.unix_millis(), id.get()],
         )?;
+        crate::audit::append(&tx, now, id, AuditAction::StatusChanged, status.as_str())?;
+        tx.commit()?;
         self.investigation(id)
     }
 

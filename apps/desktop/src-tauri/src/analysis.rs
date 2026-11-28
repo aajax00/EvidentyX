@@ -16,6 +16,7 @@ use crate::tasks::{to_channel, TaskProgress, Tasks, Throttled};
 use evidentyx_core::{EvidenceId, IntegrityStatus, NewEvent};
 use evidentyx_evidence::{open_read_only, EvidenceError, HashingReader};
 use evidentyx_parser::{detect, parse, Format, ParseContext, ParseError};
+use evidentyx_storage::AuditAction;
 use evidentyx_storage::Storage;
 use serde::Serialize;
 use std::io::Read;
@@ -191,6 +192,16 @@ pub fn analyze(
     let report = outcome?;
     with_storage(&mut |s| {
         s.record_integrity(id, IntegrityStatus::Intact)?;
+        let detail = format!(
+            "{} · {} · {inserted} événements ({duplicates} doublons)",
+            evidence.file_name,
+            report.format.label_fr()
+        );
+        s.record_audit(
+            evidence.investigation_id,
+            AuditAction::EvidenceAnalyzed,
+            &detail,
+        )?;
         Ok(())
     })?;
     Ok(AnalysisReportDto {

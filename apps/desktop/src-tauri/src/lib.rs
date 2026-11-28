@@ -73,6 +73,7 @@ pub fn run() {
             evidence::add_evidence,
             evidence::verify_evidence,
             evidence::remove_evidence,
+            evidence::audit_log,
             analysis::analyze_evidence,
             tasks::cancel_task,
             timeline::events_window,

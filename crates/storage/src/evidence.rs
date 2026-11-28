@@ -1,5 +1,6 @@
 //! Persistance des preuves (références aux fichiers sources).
 
+use crate::audit::AuditAction;
 use crate::error::{Result, StorageError};
 use crate::Storage;
 use evidentyx_core::{
@@ -115,6 +116,19 @@ impl Storage {
             ],
         )?;
         let id = EvidenceId::new(tx.last_insert_rowid());
+        let detail = format!(
+            "{} · {} octets · SHA-256 {}",
+            new.file_name,
+            new.size_bytes,
+            new.sha256.as_str()
+        );
+        crate::audit::append(
+            &tx,
+            now,
+            investigation_id,
+            AuditAction::EvidenceAdded,
+            &detail,
+        )?;
         tx.commit()?;
         self.touch_investigation(investigation_id, investigation.updated_at)?;
         self.evidence(id)
@@ -151,10 +165,20 @@ impl Storage {
     ) -> Result<Evidence> {
         let current = self.evidence(id)?;
         let now = self.clock.now().max(current.verified_at);
-        self.conn.execute(
+        let tx = self.conn.transaction()?;
+        tx.execute(
             "UPDATE evidence SET integrity = ?1, verified_at = ?2 WHERE id = ?3",
             params![status.as_str(), now.unix_millis(), id.get()],
         )?;
+        let detail = format!("{} · {}", current.file_name, status.as_str());
+        crate::audit::append(
+            &tx,
+            now,
+            current.investigation_id,
+            AuditAction::IntegrityChecked,
+            &detail,
+        )?;
+        tx.commit()?;
         self.evidence(id)
     }
 
@@ -167,6 +191,18 @@ impl Storage {
         let tx = self.conn.transaction()?;
         tx.execute("DELETE FROM events WHERE evidence_id = ?1", [id.get()])?;
         tx.execute("DELETE FROM evidence WHERE id = ?1", [id.get()])?;
+        let detail = format!(
+            "{} · SHA-256 {}",
+            evidence.file_name,
+            evidence.sha256.as_str()
+        );
+        crate::audit::append(
+            &tx,
+            self.clock.now(),
+            investigation.id,
+            AuditAction::EvidenceRemoved,
+            &detail,
+        )?;
         tx.commit()?;
         self.touch_investigation(investigation.id, investigation.updated_at)
     }

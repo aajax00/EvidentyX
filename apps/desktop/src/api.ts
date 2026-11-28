@@ -176,6 +176,25 @@ export interface Evidence {
   eventCount: number;
 }
 
+export interface AuditEntry {
+  id: number;
+  /** Millisecondes Unix UTC. */
+  at: number;
+  action: string;
+  detail: string;
+  hash: string;
+}
+
+export interface AuditLog {
+  entries: AuditEntry[];
+  /** Première entrée dont l'empreinte ne correspond pas ; `null` : chaîne intègre. */
+  brokenAt: number | null;
+}
+
+export function getAuditLog(investigationId: number): Promise<AuditLog> {
+  return call("audit_log", { investigationId });
+}
+
 export function listEvidence(investigationId: number): Promise<Evidence[]> {
   return call("list_evidence", { investigationId });
 }

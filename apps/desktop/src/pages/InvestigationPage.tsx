@@ -22,6 +22,7 @@ import { formatDateTime, formatRelative } from "../format";
 import { useInvestigations } from "../investigations/InvestigationsProvider";
 import { StatusBadge } from "../investigations/StatusBadge";
 import { EvidencePanel } from "../evidence/EvidencePanel";
+import { AuditPanel } from "../investigations/AuditPanel";
 import { OverviewPanel } from "../overview/OverviewPanel";
 import { useRouter } from "../shell/router";
 
@@ -150,6 +151,8 @@ export function InvestigationPage({ id }: { id: number }) {
       />
 
       <OverviewPanel investigationId={investigation.id} version={dataVersion} />
+
+      <AuditPanel investigationId={investigation.id} version={dataVersion + revision} />
 
       <Panel title="Contenu de l'enquête" actions={<Badge>planifié</Badge>}>
         <p className="text-muted panel-intro">
