@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Modifié
+
+- Titre « EVIDENTYX » en police BBH Bartle (embarquée, SIL OFL 1.1), X en bleu. « À propos » intégré aux Paramètres, organisés en sections (Animations, Interface, Liste des enquêtes, Données, Raccourcis, À propos : icône, version, auteur, guide, dépôt, principes).
+
 ### Ajouté
 
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).

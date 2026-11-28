@@ -7,7 +7,6 @@ import {
   FileText,
   FolderSearch,
   House,
-  Info,
   Settings,
   ShieldAlert,
   type LucideIcon,
@@ -61,7 +60,6 @@ export const NAVIGATION: readonly NavGroup[] = [
     items: [
       { kind: "page", page: "settings", label: "Paramètres", icon: Settings },
       { kind: "page", page: "guide", label: "Guide", icon: BookOpen },
-      { kind: "page", page: "about", label: "À propos", icon: Info },
     ],
   },
 ];
@@ -72,7 +70,6 @@ export const SECTION_TITLES: Record<SectionId, string> = {
   investigations: "Enquêtes",
   settings: "Paramètres",
   guide: "Guide d'utilisation",
-  about: "À propos",
 };
 
 export function availablePages(groups: readonly NavGroup[] = NAVIGATION): AvailableNavItem[] {

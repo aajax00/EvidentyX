@@ -7,9 +7,9 @@ export type Route =
   | { page: "investigations" }
   | { page: "investigation"; id: number }
   | { page: "timeline"; id: number }
-  | { page: "settings" }
-  | { page: "guide"; anchor?: string | undefined }
-  | { page: "about" };
+  | { page: "settings"; section?: string | undefined }
+  | { page: "guide"; anchor?: string | undefined };
+
 
 export type PageId = Route["page"];
 

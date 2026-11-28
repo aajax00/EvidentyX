@@ -10,3 +10,12 @@
 @import "@fontsource/ibm-plex-sans/latin-700.css";
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
+
+/* Titre de la marque : BBH Bartle (SIL OFL 1.1, assets/fonts/BBHBartle-OFL.txt). */
+@font-face {
+  font-family: "BBH Bartle";
+  src: url("../assets/fonts/BBHBartle-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
