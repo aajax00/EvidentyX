@@ -736,3 +736,105 @@ button.groups__row:hover {
   padding-top: 6px;
   border-top: var(--border-width) solid var(--color-border);
 }
+
+/* ——— Détections ——— */
+
+.detections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
+}
+
+.detections__note {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.sev-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sev-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-alpha);
+  border: var(--border-width) solid var(--color-border);
+  border-top: 2px solid var(--color-border-strong);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.sev-card:hover {
+  background: var(--color-surface-hover);
+}
+
+.sev-card--critical {
+  border-top-color: var(--color-severity-critical);
+}
+.sev-card--high {
+  border-top-color: var(--color-severity-high);
+}
+.sev-card--medium {
+  border-top-color: var(--color-severity-medium);
+}
+.sev-card--low {
+  border-top-color: var(--color-severity-low);
+}
+
+.sev-card--active {
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent);
+}
+
+.sev-card__count {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.detections__scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.detections__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 2fr) 150px minmax(0, 1.6fr) 150px;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 34px;
+  padding: 4px var(--space-3);
+  background: transparent;
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.detections__row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.detections__row {
+  cursor: pointer;
+}
+
+button.detections__row:hover {
+  background: var(--color-surface-hover);
+}
+
+.detections__version,
+.detections__muted {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

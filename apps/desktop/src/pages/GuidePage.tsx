@@ -9,6 +9,7 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string }> = [
   { id: "guide-chronologie", title: "Chronologie" },
   { id: "guide-regroupements", title: "Regroupements et pivots" },
   { id: "guide-graphe", title: "Graphe des entités" },
+  { id: "guide-detections", title: "Détections" },
   { id: "guide-raccourcis", title: "Raccourcis clavier" },
   { id: "guide-confidentialite", title: "Confidentialité" },
 ];
@@ -229,6 +230,27 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
             <p className="guide-note">
               Limites : seuls les 60 liens les plus fréquents sont dessinés (affinez les filtres pour voir les autres) ;
               un lien relève une présence commune dans les journaux, pas une intention ni une compromission.
+            </p>
+          </Section>
+
+          <Section id="guide-detections" title="Détections">
+            <p>
+              L'onglet <strong>Détections</strong> de la chronologie applique des règles versionnées à tous les événements de
+              l'enquête, par adresse source et sur une fenêtre de temps glissante. Les cartes de gravité filtrent la liste ;
+              un clic sur une détection affiche dans la chronologie les événements qui la justifient (même adresse, même
+              catégorie, même période).
+            </p>
+            <dl className="guide-terms">
+              <dt>Échecs d'authentification répétés (élevée)</dt>
+              <dd>Au moins 10 échecs depuis une même adresse en 5 minutes : essais de mots de passe.</dd>
+              <dt>Pulvérisation de mots de passe (élevée)</dt>
+              <dd>Échecs sur au moins 5 comptes différents depuis une même adresse en 10 minutes.</dd>
+              <dt>Balayage réseau (moyenne)</dt>
+              <dd>Une même adresse contacte au moins 20 cibles différentes (adresse et port) en 1 minute.</dd>
+            </dl>
+            <p className="guide-note">
+              Une détection signale un comportement à vérifier, pas une compromission avérée. Les filtres de la chronologie ne
+              s'appliquent pas à cette liste.
             </p>
           </Section>
 

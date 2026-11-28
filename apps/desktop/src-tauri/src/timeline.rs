@@ -263,6 +263,9 @@ pub struct DetectionDto {
     pub description: &'static str,
     /// "low", "medium", "high" ou "critical".
     pub severity: &'static str,
+    /// Catégorie et issue des événements retenus par la règle (pour afficher les justificatifs).
+    pub kind: &'static str,
+    pub outcome: Option<&'static str>,
     pub source_ip: String,
     /// Microsecondes Unix UTC.
     pub first_us: i64,
@@ -287,6 +290,8 @@ pub fn run_detections(
                 title: d.rule.title,
                 description: d.rule.description,
                 severity: d.rule.severity.as_str(),
+                kind: d.rule.kind.as_str(),
+                outcome: d.rule.outcome.map(|o| o.as_str()),
                 source_ip: d.source_ip,
                 first_us: d.first_us,
                 last_us: d.last_us,
