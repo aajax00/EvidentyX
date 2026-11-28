@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 ### Ajouté
 
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).
+- Journal d'audit chaîné (migration 0007, ADR 0007) : création, changement de statut, ajout, analyse, vérification et retrait de preuve horodatés, chaque entrée liée à la précédente par empreinte SHA-256 ; modification interdite, chaîne revérifiée à chaque affichage (panneau « Journal d'audit » de l'enquête, entrée rompue signalée).
 - Détections dans l'interface : onglet « Détections » de la chronologie avec répartition par gravité (filtrable), règle et version, adresse source, période, nombre d'événements et pic ; un clic affiche les événements justificatifs dans la chronologie. Section du guide décrivant les règles. L'entrée « Détections — phase 4 » de la navigation disparaît.
 ### Corrigé
 

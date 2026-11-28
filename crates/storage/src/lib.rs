@@ -7,6 +7,7 @@
 //! des valeurs déjà validées (`InvestigationName`, etc.) et revalide ce qu'il
 //! relit de la base, pour ne jamais propager une donnée corrompue.
 
+mod audit;
 mod clock;
 mod detection;
 mod error;
@@ -16,6 +17,7 @@ mod investigations;
 mod migrations;
 mod settings;
 
+pub use audit::{AuditAction, AuditEntry, AuditVerification};
 pub use clock::{Clock, SystemClock};
 pub use detection::{Detection, Measure, Rule, Severity, RULES};
 pub use error::{Result, StorageError};

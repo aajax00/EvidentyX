@@ -860,6 +860,7 @@ dependencies = [
  "evidentyx-core",
  "rusqlite",
  "serde_json",
+ "sha2 0.11.1",
  "tempfile",
 ]
 

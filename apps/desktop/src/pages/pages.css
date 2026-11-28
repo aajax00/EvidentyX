@@ -1010,3 +1010,21 @@
   font-size: var(--text-xs);
   color: var(--color-text-subtle);
 }
+
+/* ——— Journal d'audit ——— */
+
+.audit-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.audit-detail {
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audit-broken td {
+  color: var(--color-danger);
+}

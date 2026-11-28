@@ -321,6 +321,10 @@ export async function mockInvoke<T>(command: string, args: Record<string, unknow
         }
         return [...groups.values()].sort((a, b) => b.events - a.events).slice(0, args.limit as number);
       }
+      case "audit_log":
+        // shortcut: la démonstration ne journalise rien ; le stockage Rust fait foi.
+        find(args.investigationId);
+        return { entries: [], brokenAt: null };
       case "run_detections":
         // shortcut: la démonstration ne calcule pas de détection ; le moteur Rust fait foi.
         return [];
