@@ -65,6 +65,8 @@
   /* — Typographie (polices embarquées, repli système) — */
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+  /* Titre de la marque (EVIDENTYX) uniquement */
+  --font-brand: "BBH Bartle", var(--font-sans);
 
   --text-2xs: 0.65625rem; /* 10,5px — titres de section en capitales */
   --text-xs: 0.6875rem; /* 11px */

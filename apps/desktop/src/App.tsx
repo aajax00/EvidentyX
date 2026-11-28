@@ -4,7 +4,6 @@ import { EngineProvider } from "./engine";
 import { SplashScreen } from "./motion/SplashScreen";
 import { useReducedMotion } from "./motion/useReducedMotion";
 import { InvestigationsProvider } from "./investigations/InvestigationsProvider";
-import { AboutPage } from "./pages/AboutPage";
 import { GuidePage } from "./pages/GuidePage";
 import { HomePage } from "./pages/HomePage";
 import { InvestigationPage } from "./pages/InvestigationPage";
@@ -90,10 +89,8 @@ function CurrentPage() {
     case "timeline":
       return <TimelinePage key={route.id} id={route.id} />;
     case "settings":
-      return <SettingsPage />;
+      return <SettingsPage key={route.section ?? ""} section={route.section} />;
     case "guide":
       return <GuidePage anchor={route.anchor} />;
-    case "about":
-      return <AboutPage />;
   }
 }
