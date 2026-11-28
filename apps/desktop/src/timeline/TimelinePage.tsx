@@ -6,6 +6,7 @@ import {
   getOverview,
   listEvidence,
   toCommandError,
+  type Detection,
   type EventFilter,
   type Overview,
   type TimelineEvent,
@@ -14,6 +15,7 @@ import { Button, EmptyState, SearchField, SegmentedControl, Select, Spinner } fr
 import { useSettings } from "../settings/SettingsProvider";
 import { useRouter } from "../shell/router";
 import { EventDrawer } from "./EventDrawer";
+import { DetectionsView } from "./DetectionsView";
 import { EntityGraph } from "./EntityGraph";
 import { GroupsView, type Pivot } from "./GroupsView";
 import { BASIS_LABELS, endpoint, eventClock, eventDate, formatMs, isUncertain, kindLabel, zoneLabel } from "./eventFormat";
@@ -77,12 +79,27 @@ export function TimelinePage({ id }: { id: number }) {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   /** Flux réseau choisi par pivot (pas de champ de saisie). */
   const [flow, setFlow] = useState<EventFilter["flow"] | null>(null);
-  const [view, setView] = useState<"events" | "groups" | "graph">("events");
+  const [view, setView] = useState<"events" | "groups" | "graph" | "detections">("events");
 
   /** L'entité choisie remplace les autres critères d'entité ; période et autres filtres restent. */
   const pivot = (p: Pivot) => {
     setDraft((d) => ({ ...d, ip: "", user: "", host: "", ...(p.kind === "flow" ? {} : { [p.kind]: p.value }) }));
     setFlow(p.kind === "flow" ? { sourceIp: p.sourceIp, destinationIp: p.destinationIp, destinationPort: p.destinationPort } : null);
+    setSelected(null);
+    setView("events");
+  };
+
+  /** Événements justificatifs d'une détection : même adresse, catégorie, issue et période. */
+  const openDetection = (d: Detection) => {
+    const field = (us: number, end: boolean) => {
+      // datetime-local à la minute, dans le fuseau d'affichage ; la fin est arrondie à la minute suivante.
+      const ms = Math.floor(us / 1000) + (end ? 60_000 : 0);
+      const date = new Date(ms);
+      const iso = utc ? date.toISOString() : new Date(ms - date.getTimezoneOffset() * 60_000).toISOString();
+      return iso.slice(0, 16);
+    };
+    setDraft({ ...EMPTY, ip: d.sourceIp, kind: d.kind, outcome: d.outcome ?? "", from: field(d.firstUs, false), to: field(d.lastUs, true) });
+    setFlow(null);
     setSelected(null);
     setView("events");
   };
@@ -230,6 +247,7 @@ export function TimelinePage({ id }: { id: number }) {
               { value: "events", label: "Événements" },
               { value: "groups", label: "Regroupements" },
               { value: "graph", label: "Graphe" },
+              { value: "detections", label: "Détections" },
             ]}
           />
           <SegmentedControl
@@ -336,6 +354,8 @@ export function TimelinePage({ id }: { id: number }) {
 
       {view === "groups" ? (
         <GroupsView investigationId={id} filter={filter} utc={utc} onPivot={pivot} />
+      ) : view === "detections" ? (
+        <DetectionsView investigationId={id} utc={utc} onOpen={openDetection} />
       ) : view === "graph" ? (
         <div className="timeline-graph">
           <EntityGraph investigationId={id} filter={filter} onPivot={pivot} />

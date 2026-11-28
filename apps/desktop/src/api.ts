@@ -351,6 +351,8 @@ export interface Detection {
   title: string;
   description: string;
   severity: "low" | "medium" | "high" | "critical";
+  kind: string;
+  outcome: "success" | "failure" | null;
   sourceIp: string;
   firstUs: number;
   lastUs: number;

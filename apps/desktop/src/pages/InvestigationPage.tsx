@@ -7,7 +7,6 @@ import {
   FileText,
   FolderX,
   Pencil,
-  ShieldAlert,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -27,7 +26,6 @@ import { OverviewPanel } from "../overview/OverviewPanel";
 import { useRouter } from "../shell/router";
 
 const MODULES: ReadonlyArray<{ icon: LucideIcon; name: string; text: string; plannedFor: string }> = [
-  { icon: ShieldAlert, name: "Détections", text: "Règles versionnées et explicables.", plannedFor: "phase 4" },
   { icon: FileText, name: "Rapports", text: "Exports PDF, JSON et CSV.", plannedFor: "phase 4" },
 ];
 

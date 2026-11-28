@@ -8,7 +8,6 @@ import {
   FolderSearch,
   House,
   Settings,
-  ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
 import type { PageId } from "./router";
@@ -51,7 +50,6 @@ export const NAVIGATION: readonly NavGroup[] = [
   {
     label: "Analyse",
     items: [
-      { kind: "planned", label: "Détections", icon: ShieldAlert, plannedFor: "phase 4" },
       { kind: "planned", label: "Rapports", icon: FileText, plannedFor: "phase 4" },
     ],
   },
