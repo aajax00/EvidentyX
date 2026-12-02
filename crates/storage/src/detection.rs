@@ -102,6 +102,19 @@ pub const RULES: &[Rule] = &[
         threshold: 20,
         window_secs: 60,
     },
+    Rule {
+        id: "auth-echecs-lents",
+        version: 1,
+        title: "Échecs d'authentification lents",
+        description: "Au moins 20 échecs d'authentification depuis une même adresse en 1 heure : \
+                      force brute étalée dans le temps pour passer sous les seuils courts.",
+        severity: Severity::Medium,
+        kind: EventKind::Authentication,
+        outcome: Some(Outcome::Failure),
+        measure: Measure::Events,
+        threshold: 20,
+        window_secs: 3600,
+    },
 ];
 
 /// Détection : une règle déclenchée par une adresse sur une période.
@@ -302,6 +315,15 @@ mod tests {
         // Même compte répété : pas de pulvérisation.
         let same: Vec<_> = (0..20).map(|i| ("1.2.3.4", i, Some("root"))).collect();
         assert!(evaluate(&rule, rows(&same)).is_empty());
+    }
+
+    #[test]
+    fn echecs_lents_sur_une_heure() {
+        // 22 échecs espacés de 160 s : jamais 10 en 5 minutes, mais 22 en 1 heure.
+        let slow: Vec<_> = (0..22).map(|i| ("1.2.3.4", i * 160, None)).collect();
+        assert!(evaluate(&RULES[0], rows(&slow)).is_empty());
+        let d = evaluate(&RULES[3], rows(&slow));
+        assert_eq!((RULES[3].id, d.len()), ("auth-echecs-lents", 1));
     }
 
     #[test]
