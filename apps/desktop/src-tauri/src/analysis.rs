@@ -60,7 +60,7 @@ pub struct RecordErrorDto {
 fn unsupported() -> CommandError {
     CommandError::new(
         "unsupported_format",
-        "Format non reconnu pour l'instant : JSON, JSON Lines, CSV, Syslog, journaux d'accès web et captures réseau (PCAP, PCAPNG) sont lus.",
+        "Format non reconnu pour l'instant : JSON, JSON Lines, CSV, Syslog, journaux d'accès web, journaux clé=valeur et captures réseau (PCAP, PCAPNG) sont lus.",
     )
 }
 

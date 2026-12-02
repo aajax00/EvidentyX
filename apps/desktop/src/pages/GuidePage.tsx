@@ -108,7 +108,7 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
             </p>
             <p>
               Formats lus : JSON et JSON Lines, CSV (séparateur deviné), Syslog (RFC 3164 et 5424), journaux d'accès
-              Apache et Nginx, captures PCAP et PCAPNG.
+              Apache et Nginx, journaux clé=valeur (logfmt), captures PCAP et PCAPNG.
             </p>
             <p>
               Pendant la lecture, l'empreinte est recalculée : si le fichier ne correspond plus, l'analyse est refusée.
@@ -244,6 +244,8 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
             <dl className="guide-terms">
               <dt>Échecs d'authentification répétés (élevée)</dt>
               <dd>Au moins 10 échecs depuis une même adresse en 5 minutes : essais de mots de passe.</dd>
+              <dt>Échecs d'authentification lents (moyenne)</dt>
+              <dd>Au moins 20 échecs depuis une même adresse en 1 heure : force brute étalée pour passer sous le seuil de 5 minutes.</dd>
               <dt>Pulvérisation de mots de passe (élevée)</dt>
               <dd>Échecs sur au moins 5 comptes différents depuis une même adresse en 10 minutes.</dd>
               <dt>Balayage réseau (moyenne)</dt>

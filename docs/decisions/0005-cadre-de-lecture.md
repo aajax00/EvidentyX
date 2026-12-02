@@ -58,3 +58,9 @@ Chaque format de preuve (JSON, CSV, Syslog, journaux web, PCAP) doit produire de
 - Les étapes 2.4 à 2.7 ajoutent un module par format en réutilisant le cadre et `map_fields`.
 - Progression et annulation dans l'interface (étape 2.8) : canal Tauri par tâche, annulation par `cancel_task`. **Une analyse annulée retire les événements qu'elle a ajoutés** (identifiants supérieurs au dernier attribué avant l'analyse, jamais réutilisés) et garde ceux des analyses précédentes : pas d'état partiel dont l'empreinte n'a pas été vérifiée.
 - Performances mesurées : ~30 000 événements/s sur 70 000 enregistrements JSON Lines réels (31,6 Mo, compilation optimisée) ; optimisation prévue en phase 5 si nécessaire.
+
+## Complément — Journaux clé=valeur (logfmt)
+
+- Une ligne par enregistrement : paires `clé=valeur`, valeurs entre guillemets possibles (`\"` échappé). Les mots isolés avant la première paire forment l'horodatage (`timestamp`). Lignes vides et commentaires `#` ignorés. Rattachement des champs identique au JSON ; `type` reconnu comme action (priorité la plus basse).
+- Détection : au moins 80 % des 50 premières lignes significatives comptent 3 paires ou plus ; testée après Syslog et les journaux web, avant le CSV.
+- Issue : un statut numérique de 200 à 599 est lu comme un code HTTP (2xx/3xx réussite, 4xx/5xx échec), pour tous les formats.

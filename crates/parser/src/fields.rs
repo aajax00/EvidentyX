@@ -22,7 +22,7 @@ pub enum Scalar {
 }
 
 impl Scalar {
-    fn text(&self) -> String {
+    pub(crate) fn text(&self) -> String {
         match self {
             Self::Text(s) => s.clone(),
             Self::Number(_, s) => s.clone(),
@@ -122,6 +122,7 @@ const ACTION: &[&str] = &[
     "évènement",
     "événement",
     "evenement",
+    "type",
 ];
 const OUTCOME: &[&str] = &["outcome", "status", "result", "eventoutcome"];
 const MESSAGE: &[&str] = &[
