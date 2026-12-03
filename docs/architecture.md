@@ -46,7 +46,7 @@
 | `evidentyx-correlation` | Règles de corrélation déterministes | ⚪ Phase 3 |
 | `evidentyx-graph` | Construction du graphe d'entités et de relations | ⚪ Phase 3 |
 | `evidentyx-detection` | Moteur de règles de détection versionnées | ⚪ Phase 4 |
-| `evidentyx-report` | Exports PDF, JSON, CSV | ⚪ Phase 4 |
+| `evidentyx-report` | Rapport PDF (exports JSON et CSV : `apps/desktop/src-tauri/src/export.rs`) | ⚪ Phase 4 |
 
 Les crates ne sont créés qu'au moment où ils contiennent du code réel.
 

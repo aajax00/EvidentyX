@@ -409,6 +409,45 @@ export function runDetections(investigationId: number): Promise<Detection[]> {
   return call("run_detections", { investigationId });
 }
 
+/** Miroir de `ExportDto` (src-tauri/src/export.rs). */
+export interface ExportResult {
+  path: string;
+  rows: number;
+  bytes: number;
+  sha256: string;
+}
+
+/**
+ * Demande où enregistrer l'export (CSV ou JSON, selon l'extension choisie).
+ * `null` si l'analyste annule ou hors application de bureau.
+ */
+async function pickExportPath(defaultName: string): Promise<{ path: string; format: "csv" | "json" } | null> {
+  if (!isTauri()) return null;
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  const path = await save({
+    title: "Exporter",
+    defaultPath: `${defaultName}.csv`,
+    filters: [
+      { name: "CSV", extensions: ["csv"] },
+      { name: "JSON", extensions: ["json"] },
+    ],
+  });
+  if (path === null) return null;
+  return { path, format: path.toLowerCase().endsWith(".json") ? "json" : "csv" };
+}
+
+/** Exporte les événements retenus par le filtre ; `null` si annulé. */
+export async function exportEvents(investigationId: number, filter: EventFilter): Promise<ExportResult | null> {
+  const target = await pickExportPath("evenements");
+  return target && call("export_events", { investigationId, filter, ...target });
+}
+
+/** Exporte les détections de l'enquête ; `null` si annulé. */
+export async function exportDetections(investigationId: number): Promise<ExportResult | null> {
+  const target = await pickExportPath("detections");
+  return target && call("export_detections", { investigationId, ...target });
+}
+
 /** Nombre d'événements retenus par le filtre. */
 export function eventsCount(investigationId: number, filter: EventFilter): Promise<number> {
   return call("events_count", { investigationId, filter });

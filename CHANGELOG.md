@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Exports CSV et JSON (bouton « Exporter » de la chronologie) : événements retenus par les filtres, ou détections depuis l'onglet Détections ; empreinte SHA-256 du fichier produit calculée en le relisant et inscrite au journal d'audit. En CSV, heure ISO 8601 UTC ajoutée et cellules commençant par `=`, `+`, `-` ou `@` neutralisées par une apostrophe (injection de formules).
 - Règle « Alertes signalées par la source » : les événements que l'outil d'origine qualifie d'alertes (gravité élevée ou critique, statut « alerted » ou « detected ») remontent comme détections, une par adresse et par action.
 - Chaîne d'attaque (onglet Détections) : schéma des machines dans l'ordre où elles ont été atteintes depuis l'adresse en cause, flèches numérotées par étape, étapes datées dessous ; accès aux alertes de la période dans la chronologie. Filtre « Signalement : alertes de la source » dans la chronologie.
 - Lecture des journaux `clé=valeur` (logfmt) : `2026-11-24T00:00:20Z src=… user=… msg="…"`, valeurs entre guillemets, commentaires `#` ignorés.

@@ -7,6 +7,7 @@
 mod analysis;
 mod error;
 mod evidence;
+mod export;
 mod investigations;
 mod overview;
 mod settings;
@@ -82,6 +83,8 @@ pub fn run() {
             timeline::events_count,
             timeline::event_groups,
             timeline::entity_links,
+            export::export_events,
+            export::export_detections,
             overview::investigation_overview,
             overview::get_dashboard,
         ])
