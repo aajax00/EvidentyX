@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, RotateCcw } from "lucide-react";
+import { Activity, ArrowLeft, Download, RotateCcw } from "lucide-react";
 import {
   eventsCount,
+  exportDetections,
+  exportEvents,
   eventsWindow,
   getOverview,
   listEvidence,
@@ -11,7 +13,7 @@ import {
   type Overview,
   type TimelineEvent,
 } from "../api";
-import { Button, EmptyState, SearchField, SegmentedControl, Select, Spinner } from "../components/ui";
+import { Button, EmptyState, SearchField, SegmentedControl, Select, Spinner, useToast } from "../components/ui";
 import { useSettings } from "../settings/SettingsProvider";
 import { useRouter } from "../shell/router";
 import { EventDrawer } from "./EventDrawer";
@@ -122,6 +124,24 @@ export function TimelinePage({ id }: { id: number }) {
     setView(target);
   };
   const [filter, setFilter] = useState<EventFilter>({});
+  const { notify } = useToast();
+  const [exporting, setExporting] = useState(false);
+
+  /** Exporte ce que montre la vue : les détections, sinon les événements filtrés. */
+  async function runExport() {
+    setExporting(true);
+    try {
+      const r = view === "detections" ? await exportDetections(id) : await exportEvents(id, filter);
+      if (r)
+        notify(
+          `Export enregistré : ${r.rows.toLocaleString("fr-FR")} lignes, SHA-256 ${r.sha256.slice(0, 16)}… (empreinte complète dans le journal d'audit).`,
+        );
+    } catch (e: unknown) {
+      notify(toCommandError(e).message, "danger");
+    } finally {
+      setExporting(false);
+    }
+  }
   const [total, setTotal] = useState<number | null>(null);
   /** Génération du filtre : les réponses d'un filtre précédent sont ignorées. */
   const generation = useRef(0);
@@ -377,6 +397,9 @@ export function TimelinePage({ id }: { id: number }) {
             Réinitialiser
           </Button>
         )}
+        <Button size="sm" variant="ghost" icon={Download} disabled={exporting} onClick={() => void runExport()}>
+          {view === "detections" ? "Exporter les détections" : "Exporter"}
+        </Button>
       </div>
 
       {view === "groups" ? (

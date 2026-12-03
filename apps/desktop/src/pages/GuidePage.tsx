@@ -278,6 +278,17 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
               La chaîne est revérifiée à chaque affichage. « Chaîne rompue à l'entrée #n » signifie que la base a été
               modifiée hors de l'application à partir de cette entrée.
             </p>
+            <p>
+              Le bouton <strong>Exporter</strong> de la chronologie enregistre les événements retenus par les filtres, ou
+              les détections depuis l'onglet Détections, en CSV ou en JSON selon l'extension choisie. L'empreinte SHA-256
+              du fichier produit est inscrite au journal d'audit : recalculez-la (<code>sha256sum</code>) pour prouver que
+              le fichier transmis n'a pas changé.
+            </p>
+            <p className="guide-note">
+              En CSV, une cellule qui commence par <code>=</code>, <code>+</code>, <code>-</code> ou <code>@</code> est
+              précédée d'une apostrophe pour qu'un tableur ne l'exécute pas comme formule. Le JSON garde les valeurs
+              exactes.
+            </p>
           </Section>
 
           <Section id="guide-raccourcis" title="Raccourcis clavier">

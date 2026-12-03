@@ -289,28 +289,34 @@ pub fn run_detections(
     state: tauri::State<'_, AppState>,
     investigation_id: i64,
 ) -> Result<Vec<DetectionDto>, CommandError> {
-    state.with_storage(|s| {
-        Ok(s.detect(InvestigationId::new(investigation_id))?
-            .into_iter()
-            .map(|d| DetectionDto {
-                rule_id: d.rule.id,
-                rule_version: d.rule.version,
-                title: d.rule.title,
-                description: d.rule.description,
-                severity: d.rule.severity.as_str(),
-                kind: d.rule.kind.map(|k| k.as_str()),
-                outcome: d.rule.outcome.map(|o| o.as_str()),
-                source_alert: d.rule.source_alert,
-                source_ip: d.source_ip,
-                action: d.action,
-                first_us: d.first_us,
-                last_us: d.last_us,
-                events: d.events,
-                peak: d.peak,
-                event_ids: d.event_ids,
-            })
-            .collect())
-    })
+    state.with_storage(|s| detection_dtos(s, InvestigationId::new(investigation_id)))
+}
+
+/// Détections d'une enquête, prêtes pour l'interface ou l'export.
+pub fn detection_dtos(
+    s: &evidentyx_storage::Storage,
+    investigation_id: InvestigationId,
+) -> Result<Vec<DetectionDto>, CommandError> {
+    Ok(s.detect(investigation_id)?
+        .into_iter()
+        .map(|d| DetectionDto {
+            rule_id: d.rule.id,
+            rule_version: d.rule.version,
+            title: d.rule.title,
+            description: d.rule.description,
+            severity: d.rule.severity.as_str(),
+            kind: d.rule.kind.map(|k| k.as_str()),
+            outcome: d.rule.outcome.map(|o| o.as_str()),
+            source_alert: d.rule.source_alert,
+            source_ip: d.source_ip,
+            action: d.action,
+            first_us: d.first_us,
+            last_us: d.last_us,
+            events: d.events,
+            peak: d.peak,
+            event_ids: d.event_ids,
+        })
+        .collect())
 }
 
 /// Miroir TypeScript : `Hop` dans `apps/desktop/src/api.ts`.
