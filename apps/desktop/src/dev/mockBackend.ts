@@ -325,6 +325,9 @@ export async function mockInvoke<T>(command: string, args: Record<string, unknow
         // shortcut: la démonstration ne journalise rien ; le stockage Rust fait foi.
         find(args.investigationId);
         return { entries: [], brokenAt: null };
+      case "attack_path":
+        // shortcut: la démonstration n'a pas d'alertes ; le stockage Rust fait foi.
+        return [];
       case "run_detections":
         // shortcut: la démonstration ne calcule pas de détection ; le moteur Rust fait foi.
         return [];

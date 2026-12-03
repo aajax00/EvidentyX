@@ -326,6 +326,8 @@ export interface EventFilter {
   host?: string;
   /** Partie du message (sans casse). */
   text?: string;
+  /** Seulement les alertes signalées par la source. */
+  alerts?: boolean;
 }
 
 export type GroupBy = "ip" | "user" | "host" | "flow";
@@ -370,9 +372,14 @@ export interface Detection {
   title: string;
   description: string;
   severity: "low" | "medium" | "high" | "critical";
-  kind: string;
+  /** Catégorie retenue par la règle ; `null` : toutes. */
+  kind: string | null;
   outcome: "success" | "failure" | null;
+  /** Règle sur les alertes signalées par la source (justificatifs : alertes). */
+  sourceAlert: boolean;
   sourceIp: string;
+  /** Action concernée (règles regroupées par action). */
+  action: string | null;
   firstUs: number;
   lastUs: number;
   events: number;
@@ -382,6 +389,22 @@ export interface Detection {
 }
 
 /** Applique les règles de détection fournies aux événements d'une enquête. */
+/** Étape d'un chemin d'attaque. */
+export interface Hop {
+  sourceIp: string;
+  destinationIp: string;
+  action: string | null;
+  host: string | null;
+  firstUs: number;
+  lastUs: number;
+  events: number;
+}
+
+/** Alertes suivies de machine en machine depuis une adresse, à partir d'un instant. */
+export function attackPath(investigationId: number, startIp: string, fromUs: number): Promise<Hop[]> {
+  return call("attack_path", { investigationId, startIp, fromUs });
+}
+
 export function runDetections(investigationId: number): Promise<Detection[]> {
   return call("run_detections", { investigationId });
 }

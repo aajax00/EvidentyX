@@ -78,6 +78,7 @@ pub fn run() {
             tasks::cancel_task,
             timeline::events_window,
             timeline::run_detections,
+            timeline::attack_path,
             timeline::events_count,
             timeline::event_groups,
             timeline::entity_links,

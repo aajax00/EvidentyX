@@ -8,6 +8,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Règle « Alertes signalées par la source » : les événements que l'outil d'origine qualifie d'alertes (gravité élevée ou critique, statut « alerted » ou « detected ») remontent comme détections, une par adresse et par action.
+- Chemin d'attaque (onglet Détections) : depuis une adresse en cause, les alertes sont suivies de machine en machine dans l'ordre du temps ; étapes datées, puis affichage de toute la période en chronologie ou sur le graphe. Filtre « Signalement : alertes de la source » dans la chronologie.
 - Lecture des journaux `clé=valeur` (logfmt) : `2026-11-24T00:00:20Z src=… user=… msg="…"`, valeurs entre guillemets, commentaires `#` ignorés.
 - Règle « Échecs d'authentification lents » (20 échecs en 1 h, gravité moyenne) : force brute étalée qui passe sous le seuil de 5 minutes.
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).

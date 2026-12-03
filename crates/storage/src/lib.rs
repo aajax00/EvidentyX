@@ -19,7 +19,7 @@ mod settings;
 
 pub use audit::{AuditAction, AuditEntry, AuditVerification};
 pub use clock::{Clock, SystemClock};
-pub use detection::{Detection, Measure, Rule, Severity, RULES};
+pub use detection::{Detection, Hop, Measure, Rule, Severity, RULES};
 pub use error::{Result, StorageError};
 pub use events::{
     EntityLink, EventFilter, EventPage, FlowKey, Group, GroupBy, InsertReport,

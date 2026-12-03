@@ -42,7 +42,16 @@ pub struct EventFilter {
     pub host: Option<String>,
     /// Partie du message.
     pub text: Option<String>,
+    /// Seulement les événements que la source signale comme alertes (`SOURCE_ALERT_SQL`).
+    pub alerts: bool,
 }
+
+/// Événement signalé comme alerte par l'outil qui l'a produit : gravité élevée
+/// ou statut d'alerte dans ses attributs.
+// shortcut: clés usuelles en minuscules seulement (severity, level, status) ; élargir si d'autres sources l'exigent.
+pub(crate) const SOURCE_ALERT_SQL: &str = "(lower(coalesce(json_extract(attributes, '$.severity'), \
+     json_extract(attributes, '$.level'), '')) IN ('high', 'critical', 'élevée', 'critique') \
+     OR lower(coalesce(json_extract(attributes, '$.status'), '')) IN ('alert', 'alerted', 'detected'))";
 
 /// Flux réseau : adresses source et destination, port de destination.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -192,6 +201,9 @@ impl EventFilter {
         // shortcut: recherche par sous-chaîne (parcours des lignes retenues) ; index plein texte FTS5 si trop lent sur de grosses enquêtes.
         if let Some(t) = self.text.as_deref().filter(|s| !s.is_empty()) {
             add(" AND instr(lower(message), lower(?)) > 0", vec![text(t)]);
+        }
+        if self.alerts {
+            add(&format!(" AND {SOURCE_ALERT_SQL}"), vec![]);
         }
         (clause, values)
     }
