@@ -24,7 +24,7 @@ EVIDENTYX est une application de bureau open source, multiplateforme (Linux, Win
 |---|---|
 | Enquêtes | Création, archivage (lecture seule), recherche, tableau de bord |
 | Preuves | Ajout par sélection ou glisser-déposer, empreinte SHA-256, vérification d'intégrité, fichiers jamais modifiés |
-| Formats | JSON / JSON Lines, CSV, Syslog (RFC 3164, 5424), journaux d'accès Apache et Nginx, PCAP / PCAPNG |
+| Formats | JSON / JSON Lines, CSV, Syslog (RFC 3164, 5424), journaux d'accès Apache et Nginx, journaux clé=valeur (logfmt), PCAP / PCAPNG |
 | Chronologie | Liste virtualisée (millions d'événements), filtres, fuseau local ou UTC, heures incertaines signalées, détail avec texte brut et position dans la preuve |
 | Corrélation | Regroupements par adresse, compte, hôte ou flux réseau ; pivots en un clic |
 | Graphe | Entités illustrées (poste, Internet, serveur, compte), relations nommées, inspecteur, isolation |

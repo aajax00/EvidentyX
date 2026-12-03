@@ -8,15 +8,20 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Lecture des journaux `clé=valeur` (logfmt) : `2026-11-24T00:00:20Z src=… user=… msg="…"`, valeurs entre guillemets, commentaires `#` ignorés.
+- Règle « Échecs d'authentification lents » (20 échecs en 1 h, gravité moyenne) : force brute étalée qui passe sous le seuil de 5 minutes.
 - Moteur de détection : règles déclaratives et versionnées, fenêtre de temps glissante, évaluation déterministe, événements justificatifs conservés ; règles « Échecs d'authentification répétés », « Pulvérisation de mots de passe », « Balayage réseau » ; commande `run_detections` ([ADR 0006](docs/decisions/0006-moteur-de-detection.md)).
 - Journal d'audit chaîné (migration 0007, ADR 0007) : création, changement de statut, ajout, analyse, vérification et retrait de preuve horodatés, chaque entrée liée à la précédente par empreinte SHA-256 ; modification interdite, chaîne revérifiée à chaque affichage (panneau « Journal d'audit » de l'enquête, entrée rompue signalée).
 - Détections dans l'interface : onglet « Détections » de la chronologie avec répartition par gravité (filtrable), règle et version, adresse source, période, nombre d'événements et pic ; un clic affiche les événements justificatifs dans la chronologie. Section du guide décrivant les règles. L'entrée « Détections — phase 4 » de la navigation disparaît.
+
 ### Corrigé
 
+- Une rafale qui repasse le seuil d'une règle avant la fin de la précédente prolonge la même détection au lieu d'en créer une seconde qui la chevauche.
 - Version publiée : plus de zoom de la page (Ctrl + molette, Ctrl +/−/0) ni de menu « Inspecter l'élément » du moteur web, sauf dans les champs de saisie ; inchangé en développement.
 
 ### Modifié
 
+- Un statut numérique HTTP donne l'issue de l'événement : 401, 403, 429… comptent comme échecs, 2xx et 3xx comme réussites.
 - Barre de titre intégrée : fenêtre sans barre système, l'en-tête sert à déplacer la fenêtre (double-clic : agrandir) et porte les boutons réduire, agrandir et fermer. Horloge de la barre d'état en heure locale avec son décalage (« 16:19:18 UTC+1 »). Version affichée une seule fois, dans la barre d'état.
 - Titre « EVIDENTYX » en police BBH Bartle (embarquée, SIL OFL 1.1), X en bleu. « À propos » intégré aux Paramètres, organisés en sections (Animations, Interface, Liste des enquêtes, Données, Raccourcis, À propos : icône, version, auteur, guide, dépôt, principes).
 - Graphe : chaque entité est illustrée comme dans un schéma réseau — écran (poste à adresse interne), globe (adresse externe), serveur (hôte qui a écrit le journal), silhouette (compte) ; légende, aide et guide mis à jour.

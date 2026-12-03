@@ -22,7 +22,7 @@ pub enum Scalar {
 }
 
 impl Scalar {
-    fn text(&self) -> String {
+    pub(crate) fn text(&self) -> String {
         match self {
             Self::Text(s) => s.clone(),
             Self::Number(_, s) => s.clone(),
@@ -122,6 +122,7 @@ const ACTION: &[&str] = &[
     "évènement",
     "événement",
     "evenement",
+    "type",
 ];
 const OUTCOME: &[&str] = &["outcome", "status", "result", "eventoutcome"];
 const MESSAGE: &[&str] = &[
@@ -239,6 +240,9 @@ fn parse_outcome(v: &Scalar) -> Option<Outcome> {
         Scalar::Bool(true) => Some(Outcome::Success),
         Scalar::Bool(false) => Some(Outcome::Failure),
         _ => match v.text().trim().to_lowercase().as_str() {
+            // Code de statut HTTP : 2xx/3xx réussite, 4xx/5xx échec (401, 403, 429…).
+            t if matches!(t.parse::<u16>(), Ok(200..=399)) => Some(Outcome::Success),
+            t if matches!(t.parse::<u16>(), Ok(400..=599)) => Some(Outcome::Failure),
             "success" | "succeeded" | "successful" | "ok" | "allowed" | "allow" | "accepted"
             | "accept" | "permitted" | "pass" | "passed" | "true" => Some(Outcome::Success),
             "failure" | "failed" | "fail" | "error" | "denied" | "deny" | "blocked" | "block"
@@ -495,6 +499,17 @@ mod tests {
 
     fn t(s: &str) -> Scalar {
         Scalar::Text(s.into())
+    }
+
+    #[test]
+    fn statut_http_donne_l_issue() {
+        let issue = |code: &str| parse_outcome(&Scalar::Text(code.into()));
+        assert_eq!(issue("200"), Some(Outcome::Success));
+        assert_eq!(issue("304"), Some(Outcome::Success));
+        assert_eq!(issue("401"), Some(Outcome::Failure));
+        assert_eq!(issue("429"), Some(Outcome::Failure));
+        assert_eq!(issue("42"), None);
+        assert_eq!(issue("alerted"), None);
     }
 
     #[test]

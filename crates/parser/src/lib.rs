@@ -11,11 +11,12 @@
 //! - **progression** et **annulation** ;
 //! - chaque événement garde sa référence exacte à la source.
 //!
-//! Formats pris en charge : JSON Lines, tableau JSON, objets JSON concaténés, CSV, Syslog, journaux d'accès web, captures réseau PCAP et PCAPNG.
+//! Formats pris en charge : JSON Lines, tableau JSON, objets JSON concaténés, CSV, Syslog, journaux d'accès web, journaux clé=valeur, captures réseau PCAP et PCAPNG.
 
 mod delimited;
 mod fields;
 mod json;
+mod kv;
 mod pcap;
 mod syslog;
 pub mod time;
@@ -48,6 +49,8 @@ pub enum Format {
     Syslog,
     /// Journal d'accès web (Apache, Nginx : common, combined).
     WebAccess,
+    /// Journal `clé=valeur` (logfmt).
+    KeyValue,
     /// Capture réseau libpcap.
     Pcap,
     /// Capture réseau PCAP Next Generation.
@@ -63,6 +66,7 @@ impl Format {
             Self::Csv => "csv",
             Self::Syslog => "syslog",
             Self::WebAccess => "web_access",
+            Self::KeyValue => "key_value",
             Self::Pcap => "pcap",
             Self::PcapNg => "pcapng",
         }
@@ -76,6 +80,7 @@ impl Format {
             Self::Csv => "CSV",
             Self::Syslog => "Syslog",
             Self::WebAccess => "Journal d'accès web",
+            Self::KeyValue => "Clé=valeur",
             Self::Pcap => "PCAP",
             Self::PcapNg => "PCAPNG",
         }
@@ -89,6 +94,7 @@ pub fn detect(file_name: &str, head: &[u8]) -> Option<Format> {
         .or_else(|| json::detect(file_name, head))
         .or_else(|| syslog::detect(head))
         .or_else(|| weblog::detect(head))
+        .or_else(|| kv::detect(head))
         .or_else(|| delimited::detect(file_name, head))
 }
 
@@ -209,6 +215,7 @@ pub fn parse(
         Format::Csv => delimited::parse(reader, ctx, sink),
         Format::Syslog => syslog::parse(reader, ctx, sink),
         Format::WebAccess => weblog::parse(reader, ctx, sink),
+        Format::KeyValue => kv::parse(reader, ctx, sink),
         Format::Pcap | Format::PcapNg => pcap::parse(format, reader, ctx, sink),
         _ => json::parse(format, reader, ctx, sink),
     }

@@ -102,6 +102,19 @@ pub const RULES: &[Rule] = &[
         threshold: 20,
         window_secs: 60,
     },
+    Rule {
+        id: "auth-echecs-lents",
+        version: 1,
+        title: "Échecs d'authentification lents",
+        description: "Au moins 20 échecs d'authentification depuis une même adresse en 1 heure : \
+                      force brute étalée dans le temps pour passer sous les seuils courts.",
+        severity: Severity::Medium,
+        kind: EventKind::Authentication,
+        outcome: Some(Outcome::Failure),
+        measure: Measure::Events,
+        threshold: 20,
+        window_secs: 3600,
+    },
 ];
 
 /// Détection : une règle déclenchée par une adresse sur une période.
@@ -177,6 +190,22 @@ fn evaluate(rule: &Rule, rows: impl IntoIterator<Item = Row>) -> Vec<Detection> 
             }
         } else {
             open = true;
+            // Repasse le seuil alors que la fenêtre chevauche la détection
+            // précédente de la même adresse : c'est la même rafale, on la prolonge.
+            if let Some(d) = out
+                .last_mut()
+                .filter(|d| d.source_ip == key && win.front().is_some_and(|f| f.time <= d.last_us))
+            {
+                for r in win.iter().filter(|r| r.time > d.last_us) {
+                    d.events += 1;
+                    if d.event_ids.len() < MAX_EVIDENCE_EVENTS {
+                        d.event_ids.push(r.id);
+                    }
+                }
+                d.last_us = time;
+                d.peak = d.peak.max(value);
+                continue;
+            }
             out.push(Detection {
                 rule: *rule,
                 source_ip: key.clone(),
@@ -302,6 +331,25 @@ mod tests {
         // Même compte répété : pas de pulvérisation.
         let same: Vec<_> = (0..20).map(|i| ("1.2.3.4", i, Some("root"))).collect();
         assert!(evaluate(&rule, rows(&same)).is_empty());
+    }
+
+    #[test]
+    fn echecs_lents_sur_une_heure() {
+        // 22 échecs espacés de 160 s : jamais 10 en 5 minutes, mais 22 en 1 heure.
+        let slow: Vec<_> = (0..22).map(|i| ("1.2.3.4", i * 160, None)).collect();
+        assert!(evaluate(&RULES[0], rows(&slow)).is_empty());
+        let d = evaluate(&RULES[3], rows(&slow));
+        assert_eq!((RULES[3].id, d.len()), ("auth-echecs-lents", 1));
+    }
+
+    #[test]
+    fn rafale_qui_repasse_le_seuil_reste_une_detection() {
+        // 10 échecs, une pause de 4 minutes (la fenêtre retombe sous 10), puis 5 autres :
+        // la fenêtre chevauche encore la détection, c'est la même rafale.
+        let mut rows_: Vec<_> = (0..10).map(|i| ("1.2.3.4", i, None)).collect();
+        rows_.extend((0..5).map(|i| ("1.2.3.4", 250 + i, None)));
+        let d = evaluate(&RULES[0], rows(&rows_));
+        assert_eq!((d.len(), d[0].events), (1, 15));
     }
 
     #[test]
