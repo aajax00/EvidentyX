@@ -257,11 +257,10 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
               <dd>Une même adresse contacte au moins 20 cibles différentes (adresse et port) en 1 minute.</dd>
             </dl>
             <p>
-              <strong>Chemin d'attaque</strong> : choisissez l'adresse en cause (les adresses externes sont proposées
-              d'abord) puis « Retracer ». Les alertes sont suivies de machine en machine dans l'ordre du temps : une
-              machine atteinte depuis une machine déjà compromise devient compromise à son tour. « Chronologie » et
-              « Graphe » affichent toutes les alertes de la période : le graphe montre alors le trajet de l'attaquant,
-              sans le trafic normal.
+              <strong>Chaîne d'attaque</strong> : en haut de l'onglet, un schéma montre les machines dans l'ordre où
+              elles ont été atteintes, depuis l'adresse en cause (externe d'abord). Chaque flèche porte les numéros des
+              étapes ; la liste dessous les date. Une machine atteinte par une alerte depuis une machine déjà compromise
+              est considérée compromise à son tour. « Voir les alertes dans la chronologie » affiche ces étapes en détail.
             </p>
             <p className="guide-note">
               Une détection signale un comportement à vérifier, pas une compromission avérée. Les filtres de la chronologie ne
