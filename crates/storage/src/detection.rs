@@ -118,6 +118,7 @@ pub const RULES: &[Rule] = &[
         severity: Severity::Medium,
         kind: Some(EventKind::Authentication),
         source_alert: false,
+        kind: EventKind::Authentication,
         outcome: Some(Outcome::Failure),
         measure: Measure::Events,
         threshold: 20,
