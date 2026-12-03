@@ -745,6 +745,11 @@ button.groups__row:hover {
   gap: var(--space-3);
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+}
+
+.detections__table {
+  flex-shrink: 0;
 }
 
 .detections__note {
@@ -798,8 +803,7 @@ button.groups__row:hover {
 }
 
 .detections__scroller {
-  flex: 1;
-  min-height: 0;
+  max-height: 420px;
   overflow-y: auto;
 }
 
@@ -837,4 +841,105 @@ button.detections__row:hover {
 .detections__muted {
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
+}
+
+/* ——— Chaîne d'attaque ——— */
+
+.attack-chain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex-shrink: 0;
+  padding: var(--space-3);
+  background: var(--color-surface-alpha);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 2px solid var(--color-severity-high);
+}
+
+.attack-chain__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.attack-chain__bar select {
+  width: auto;
+}
+
+.attack-chain__canvas {
+  overflow-x: auto;
+}
+
+.attack-chain__edge {
+  fill: none;
+  stroke: var(--color-severity-high);
+  stroke-width: 1.5;
+}
+
+.attack-chain__arrow {
+  fill: var(--color-severity-high);
+}
+
+.attack-chain__badge {
+  fill: var(--color-bg);
+  stroke: var(--color-severity-high);
+}
+
+.attack-chain__badge-text {
+  fill: var(--color-text);
+  font: 600 11px var(--font-mono);
+}
+
+.attack-chain__node rect {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+}
+
+.attack-chain__node--attacker rect {
+  stroke: var(--color-severity-critical);
+  stroke-width: 2;
+}
+
+.attack-chain__name {
+  fill: var(--color-text);
+  font: 600 12px var(--font-mono);
+}
+
+.attack-chain__ip,
+.attack-chain__time {
+  fill: var(--color-text-subtle);
+  font: 10px var(--font-mono);
+}
+
+.attack-chain__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2px var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.attack-chain__steps li {
+  display: grid;
+  grid-template-columns: 22px auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--space-2);
+  align-items: baseline;
+  padding: 3px 0;
+}
+
+.attack-chain__steps li > span:last-child {
+  grid-column: 2 / 4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attack-chain__step {
+  grid-row: 1 / 3;
+  color: var(--color-severity-high);
+  font: 600 12px var(--font-mono);
 }

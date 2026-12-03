@@ -246,11 +246,22 @@ export function GuidePage({ anchor }: { anchor?: string | undefined }) {
               <dd>Au moins 10 échecs depuis une même adresse en 5 minutes : essais de mots de passe.</dd>
               <dt>Échecs d'authentification lents (moyenne)</dt>
               <dd>Au moins 20 échecs depuis une même adresse en 1 heure : force brute étalée pour passer sous le seuil de 5 minutes.</dd>
+              <dt>Alertes signalées par la source (élevée)</dt>
+              <dd>
+                Événements que l'outil d'origine marque comme alertes (gravité élevée ou critique, statut « alerted » ou
+                « detected »), une détection par adresse et par action : chaque ligne est une étape de l'attaque.
+              </dd>
               <dt>Pulvérisation de mots de passe (élevée)</dt>
               <dd>Échecs sur au moins 5 comptes différents depuis une même adresse en 10 minutes.</dd>
               <dt>Balayage réseau (moyenne)</dt>
               <dd>Une même adresse contacte au moins 20 cibles différentes (adresse et port) en 1 minute.</dd>
             </dl>
+            <p>
+              <strong>Chaîne d'attaque</strong> : en haut de l'onglet, un schéma montre les machines dans l'ordre où
+              elles ont été atteintes, depuis l'adresse en cause (externe d'abord). Chaque flèche porte les numéros des
+              étapes ; la liste dessous les date. Une machine atteinte par une alerte depuis une machine déjà compromise
+              est considérée compromise à son tour. « Voir les alertes dans la chronologie » affiche ces étapes en détail.
+            </p>
             <p className="guide-note">
               Une détection signale un comportement à vérifier, pas une compromission avérée. Les filtres de la chronologie ne
               s'appliquent pas à cette liste.

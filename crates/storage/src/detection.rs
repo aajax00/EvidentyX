@@ -7,6 +7,7 @@
 //! seuil. Chaque détection garde les événements qui la justifient.
 
 use crate::error::Result;
+use crate::events::SOURCE_ALERT_SQL;
 use crate::Storage;
 use evidentyx_core::{EventKind, InvestigationId, Outcome};
 use std::collections::{HashMap, VecDeque};
@@ -53,7 +54,10 @@ pub struct Rule {
     pub title: &'static str,
     pub description: &'static str,
     pub severity: Severity,
-    pub kind: EventKind,
+    /// Catégorie retenue (`None` : toutes).
+    pub kind: Option<EventKind>,
+    /// Seulement les alertes signalées par la source ; regroupées par adresse et action.
+    pub source_alert: bool,
     pub outcome: Option<Outcome>,
     pub measure: Measure,
     pub threshold: u32,
@@ -70,7 +74,8 @@ pub const RULES: &[Rule] = &[
             "Au moins 10 échecs d'authentification depuis une même adresse en 5 minutes : \
                       tentative de force brute probable.",
         severity: Severity::High,
-        kind: EventKind::Authentication,
+        kind: Some(EventKind::Authentication),
+        source_alert: false,
         outcome: Some(Outcome::Failure),
         measure: Measure::Events,
         threshold: 10,
@@ -83,7 +88,8 @@ pub const RULES: &[Rule] = &[
         description: "Échecs d'authentification sur au moins 5 comptes différents depuis une même \
                       adresse en 10 minutes : essai de mots de passe sur plusieurs comptes.",
         severity: Severity::High,
-        kind: EventKind::Authentication,
+        kind: Some(EventKind::Authentication),
+        source_alert: false,
         outcome: Some(Outcome::Failure),
         measure: Measure::DistinctUsers,
         threshold: 5,
@@ -96,7 +102,8 @@ pub const RULES: &[Rule] = &[
         description: "Une même adresse contacte au moins 20 cibles différentes (adresse et port) \
                       en 1 minute : balayage de ports ou d'hôtes probable.",
         severity: Severity::Medium,
-        kind: EventKind::Network,
+        kind: Some(EventKind::Network),
+        source_alert: false,
         outcome: None,
         measure: Measure::DistinctTargets,
         threshold: 20,
@@ -109,10 +116,26 @@ pub const RULES: &[Rule] = &[
         description: "Au moins 20 échecs d'authentification depuis une même adresse en 1 heure : \
                       force brute étalée dans le temps pour passer sous les seuils courts.",
         severity: Severity::Medium,
-        kind: EventKind::Authentication,
+        kind: Some(EventKind::Authentication),
+        source_alert: false,
         outcome: Some(Outcome::Failure),
         measure: Measure::Events,
         threshold: 20,
+        window_secs: 3600,
+    },
+    Rule {
+        id: "source-alertes",
+        version: 1,
+        title: "Alertes signalées par la source",
+        description: "Événements que l'outil d'origine marque comme alertes (gravité élevée ou \
+                      critique, statut « alerted » ou « detected »), regroupés par adresse et par \
+                      action : chaque groupe est une étape de l'attaque à examiner.",
+        severity: Severity::High,
+        kind: None,
+        source_alert: true,
+        outcome: None,
+        measure: Measure::Events,
+        threshold: 1,
         window_secs: 3600,
     },
 ];
@@ -123,6 +146,8 @@ pub struct Detection {
     pub rule: Rule,
     /// Adresse source en cause.
     pub source_ip: String,
+    /// Action concernée (règles regroupées par action).
+    pub action: Option<String>,
     pub first_us: i64,
     pub last_us: i64,
     /// Événements de la période retenus par la règle.
@@ -209,6 +234,7 @@ fn evaluate(rule: &Rule, rows: impl IntoIterator<Item = Row>) -> Vec<Detection> 
             out.push(Detection {
                 rule: *rule,
                 source_ip: key.clone(),
+                action: None,
                 first_us: win.front().map_or(time, |f| f.time),
                 last_us: time,
                 events: win.len() as u64,
@@ -218,6 +244,80 @@ fn evaluate(rule: &Rule, rows: impl IntoIterator<Item = Row>) -> Vec<Detection> 
         }
     }
     out
+}
+
+/// Étape d'un chemin d'attaque : une action d'une machine vers une autre.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hop {
+    pub source_ip: String,
+    pub destination_ip: String,
+    pub action: Option<String>,
+    /// Hôte qui a journalisé l'étape.
+    pub host: Option<String>,
+    pub first_us: i64,
+    pub last_us: i64,
+    pub events: u64,
+}
+
+/// Propage la compromission dans l'ordre du temps : une adresse atteinte par
+/// une alerte depuis une adresse déjà compromise devient compromise à son tour.
+/// Les étapes identiques consécutives (même source, cible, action) sont fusionnées.
+fn propagate(
+    start: &str,
+    rows: impl IntoIterator<Item = (i64, String, String, Option<String>, Option<String>)>,
+) -> Vec<Hop> {
+    let mut reached: HashMap<String, ()> = HashMap::from([(start.to_owned(), ())]);
+    let mut hops: Vec<Hop> = Vec::new();
+    for (time, src, dst, action, host) in rows {
+        if src == dst || !reached.contains_key(&src) {
+            continue;
+        }
+        reached.entry(dst.clone()).or_default();
+        if let Some(h) = hops
+            .iter_mut()
+            .rev()
+            .find(|h| h.source_ip == src && h.destination_ip == dst && h.action == action)
+        {
+            h.last_us = time;
+            h.events += 1;
+            continue;
+        }
+        hops.push(Hop {
+            source_ip: src,
+            destination_ip: dst,
+            action,
+            host,
+            first_us: time,
+            last_us: time,
+            events: 1,
+        });
+    }
+    hops
+}
+
+impl Storage {
+    /// Chemin d'attaque depuis une adresse, à partir d'un instant : alertes de
+    /// la source suivies de machine en machine (voir `propagate`).
+    pub fn attack_path(
+        &self,
+        investigation_id: InvestigationId,
+        start_ip: &str,
+        from_us: i64,
+    ) -> Result<Vec<Hop>> {
+        self.investigation(investigation_id)?;
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT time_us, source_ip, destination_ip, action, host FROM events
+             WHERE investigation_id = ?1 AND time_us >= ?2 AND {SOURCE_ALERT_SQL}
+               AND source_ip IS NOT NULL AND destination_ip IS NOT NULL
+             ORDER BY time_us, id"
+        ))?;
+        let rows = stmt
+            .query_map(rusqlite::params![investigation_id.get(), from_us], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(propagate(start_ip, rows))
+    }
 }
 
 impl Storage {
@@ -237,13 +337,23 @@ impl Storage {
             let outcome = rule.outcome.map_or(String::new(), |o| {
                 format!(" AND outcome = '{}'", o.as_str())
             });
+            let kind = rule
+                .kind
+                .map_or(String::new(), |k| format!(" AND kind = '{}'", k.as_str()));
+            let (key, alert) = if rule.source_alert {
+                (
+                    "source_ip || char(31) || coalesce(action, '')",
+                    format!(" AND {SOURCE_ALERT_SQL}"),
+                )
+            } else {
+                ("source_ip", String::new())
+            };
             // Valeurs insérées issues de constantes du programme (catégorie, issue), pas d'une saisie.
             let mut stmt = self.conn.prepare(&format!(
-                "SELECT id, source_ip, time_us, {item} FROM events
-                 WHERE investigation_id = ?1 AND kind = '{}'{outcome}
+                "SELECT id, {key}, time_us, {item} FROM events
+                 WHERE investigation_id = ?1{kind}{outcome}{alert}
                    AND source_ip IS NOT NULL AND time_us IS NOT NULL
-                 ORDER BY source_ip, time_us, id",
-                rule.kind.as_str()
+                 ORDER BY 2, time_us, id"
             ))?;
             let rows = stmt
                 .query_map([investigation_id.get()], |r| {
@@ -255,7 +365,13 @@ impl Storage {
                     })
                 })?
                 .collect::<rusqlite::Result<Vec<_>>>()?;
-            all.extend(evaluate(rule, rows));
+            all.extend(evaluate(rule, rows).into_iter().map(|mut d| {
+                if let Some((ip, action)) = d.source_ip.split_once('\u{1f}') {
+                    d.action = Some(action.to_owned()).filter(|a| !a.is_empty());
+                    d.source_ip = ip.to_owned();
+                }
+                d
+            }));
         }
         all.sort_by(|a, b| {
             b.rule
@@ -350,6 +466,26 @@ mod tests {
         rows_.extend((0..5).map(|i| ("1.2.3.4", 250 + i, None)));
         let d = evaluate(&RULES[0], rows(&rows_));
         assert_eq!((d.len(), d[0].events), (1, 15));
+    }
+
+    #[test]
+    fn chemin_suit_les_machines_atteintes() {
+        let row = |t: i64, s: &str, d: &str, a: &str| (t, s.into(), d.into(), Some(a.into()), None);
+        let hops = propagate(
+            "6.6.6.6",
+            [
+                row(1, "10.0.0.9", "10.0.0.2", "bruit"), // source pas encore compromise
+                row(2, "6.6.6.6", "10.0.0.1", "intrusion"),
+                row(3, "6.6.6.6", "10.0.0.1", "intrusion"),
+                row(4, "10.0.0.1", "10.0.0.2", "rebond"),
+                row(5, "10.0.0.2", "10.0.0.3", "rebond"),
+            ],
+        );
+        let steps: Vec<_> = hops
+            .iter()
+            .map(|h| (h.destination_ip.as_str(), h.events))
+            .collect();
+        assert_eq!(steps, [("10.0.0.1", 2), ("10.0.0.2", 1), ("10.0.0.3", 1)]);
     }
 
     #[test]

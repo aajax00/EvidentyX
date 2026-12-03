@@ -80,6 +80,9 @@ pub struct FilterDto {
     pub user: Option<String>,
     pub host: Option<String>,
     pub text: Option<String>,
+    /// Seulement les alertes signalées par la source.
+    #[serde(default)]
+    pub alerts: bool,
 }
 
 /// Flux réseau exact (pivot depuis un regroupement).
@@ -141,6 +144,7 @@ impl TryFrom<FilterDto> for EventFilter {
             user: f.user,
             host: f.host,
             text: f.text,
+            alerts: f.alerts,
         })
     }
 }
@@ -264,9 +268,13 @@ pub struct DetectionDto {
     /// "low", "medium", "high" ou "critical".
     pub severity: &'static str,
     /// Catégorie et issue des événements retenus par la règle (pour afficher les justificatifs).
-    pub kind: &'static str,
+    pub kind: Option<&'static str>,
     pub outcome: Option<&'static str>,
+    /// Règle sur les alertes de la source : justificatifs = alertes seulement.
+    pub source_alert: bool,
     pub source_ip: String,
+    /// Action concernée (règles regroupées par action).
+    pub action: Option<String>,
     /// Microsecondes Unix UTC.
     pub first_us: i64,
     pub last_us: i64,
@@ -290,9 +298,11 @@ pub fn run_detections(
                 title: d.rule.title,
                 description: d.rule.description,
                 severity: d.rule.severity.as_str(),
-                kind: d.rule.kind.as_str(),
+                kind: d.rule.kind.map(|k| k.as_str()),
                 outcome: d.rule.outcome.map(|o| o.as_str()),
+                source_alert: d.rule.source_alert,
                 source_ip: d.source_ip,
+                action: d.action,
                 first_us: d.first_us,
                 last_us: d.last_us,
                 events: d.events,
@@ -300,6 +310,46 @@ pub fn run_detections(
                 event_ids: d.event_ids,
             })
             .collect())
+    })
+}
+
+/// Miroir TypeScript : `Hop` dans `apps/desktop/src/api.ts`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HopDto {
+    pub source_ip: String,
+    pub destination_ip: String,
+    pub action: Option<String>,
+    pub host: Option<String>,
+    /// Microsecondes Unix UTC.
+    pub first_us: i64,
+    pub last_us: i64,
+    pub events: u64,
+}
+
+/// Chemin d'attaque depuis une adresse : alertes suivies de machine en machine.
+#[tauri::command(async)]
+pub fn attack_path(
+    state: tauri::State<'_, AppState>,
+    investigation_id: i64,
+    start_ip: String,
+    from_us: i64,
+) -> Result<Vec<HopDto>, CommandError> {
+    state.with_storage(|s| {
+        Ok(
+            s.attack_path(InvestigationId::new(investigation_id), &start_ip, from_us)?
+                .into_iter()
+                .map(|h| HopDto {
+                    source_ip: h.source_ip,
+                    destination_ip: h.destination_ip,
+                    action: h.action,
+                    host: h.host,
+                    first_us: h.first_us,
+                    last_us: h.last_us,
+                    events: h.events,
+                })
+                .collect(),
+        )
     })
 }
 

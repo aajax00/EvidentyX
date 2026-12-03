@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { runDetections, toCommandError, type Detection } from "../api";
 import { EmptyState, Spinner } from "../components/ui";
+import { AttackChain } from "./AttackChain";
 import { formatMs } from "./eventFormat";
 
 const SEVERITIES = [
@@ -22,10 +23,12 @@ export function DetectionsView({
   investigationId,
   utc,
   onOpen,
+  onShowPath,
 }: {
   investigationId: number;
   utc: boolean;
   onOpen: (d: Detection) => void;
+  onShowPath: (fromUs: number, toUs: number, view: "events" | "graph") => void;
 }) {
   const [list, setList] = useState<Detection[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -57,10 +60,12 @@ export function DetectionsView({
 
   return (
     <div className="detections">
-      <p className="detections__note">
-        Toutes les détections de l'enquête (les filtres de la chronologie ne s'appliquent pas ici). Une détection signale un
-        comportement à vérifier, pas une compromission avérée.
-      </p>
+      <AttackChain
+        investigationId={investigationId}
+        detections={list}
+        utc={utc}
+        onShowEvents={(from, to) => onShowPath(from, to, "events")}
+      />
       <div className="sev-strip" role="group" aria-label="Filtrer par gravité">
         {SEVERITIES.map((s) => (
           <button
@@ -99,7 +104,9 @@ export function DetectionsView({
                 </span>
               </span>
               <span role="cell" className="detections__rule">
-                {d.title} <span className="mono detections__version">{d.ruleId} v{d.ruleVersion}</span>
+                {d.title}
+                {d.action && <span className="mono"> · {d.action}</span>}{" "}
+                <span className="mono detections__version">{d.ruleId} v{d.ruleVersion}</span>
               </span>
               <span role="cell" className="mono">{d.sourceIp}</span>
               <span role="cell" className="mono detections__muted">{period(d)}</span>
@@ -113,3 +120,4 @@ export function DetectionsView({
     </div>
   );
 }
+

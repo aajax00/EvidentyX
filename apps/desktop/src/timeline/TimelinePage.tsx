@@ -33,7 +33,7 @@ const MAX_PX = 8_000_000;
 const number = new Intl.NumberFormat("fr-FR");
 
 /** Saisie des filtres (texte des champs ; vide : pas de filtre). */
-const EMPTY = { text: "", kind: "", evidence: "", outcome: "", time: "", ip: "", user: "", host: "", from: "", to: "" };
+const EMPTY = { text: "", kind: "", evidence: "", outcome: "", time: "", alerts: "", ip: "", user: "", host: "", from: "", to: "" };
 type Draft = typeof EMPTY;
 
 /** « AAAA-MM-JJTHH:MM » d'un champ datetime-local, lu dans le fuseau d'affichage → µs UTC (début ou fin de la minute). */
@@ -41,6 +41,14 @@ function fieldToUs(value: string, end: boolean, utc: boolean): number | undefine
   const ms = new Date(utc ? `${value}Z` : value).getTime();
   if (!value || Number.isNaN(ms)) return undefined;
   return ms * 1000 + (end ? 59_999_999 : 0);
+}
+
+/** µs UTC → « AAAA-MM-JJTHH:MM » dans le fuseau d'affichage ; la fin est arrondie à la minute suivante. */
+function usToField(us: number, end: boolean, utc: boolean): string {
+  const ms = Math.floor(us / 1000) + (end ? 60_000 : 0);
+  const date = new Date(ms);
+  const iso = utc ? date.toISOString() : new Date(ms - date.getTimezoneOffset() * 60_000).toISOString();
+  return iso.slice(0, 16);
 }
 
 function toFilter(d: Draft, utc: boolean, flow: EventFilter["flow"] | null): EventFilter {
@@ -54,6 +62,7 @@ function toFilter(d: Draft, utc: boolean, flow: EventFilter["flow"] | null): Eve
   if (d.evidence) f.evidenceId = Number(d.evidence);
   if (d.outcome === "success" || d.outcome === "failure") f.outcome = d.outcome;
   if (d.time === "uncertain" || d.time === "missing") f.time = d.time;
+  if (d.alerts) f.alerts = true;
   for (const k of ["ip", "user", "host", "text"] as const) if (d[k].trim()) f[k] = d[k].trim();
   return f;
 }
@@ -89,19 +98,28 @@ export function TimelinePage({ id }: { id: number }) {
     setView("events");
   };
 
-  /** Événements justificatifs d'une détection : même adresse, catégorie, issue et période. */
+  /** Événements justificatifs d'une détection : même adresse, catégorie, issue (ou alertes) et période. */
   const openDetection = (d: Detection) => {
-    const field = (us: number, end: boolean) => {
-      // datetime-local à la minute, dans le fuseau d'affichage ; la fin est arrondie à la minute suivante.
-      const ms = Math.floor(us / 1000) + (end ? 60_000 : 0);
-      const date = new Date(ms);
-      const iso = utc ? date.toISOString() : new Date(ms - date.getTimezoneOffset() * 60_000).toISOString();
-      return iso.slice(0, 16);
-    };
-    setDraft({ ...EMPTY, ip: d.sourceIp, kind: d.kind, outcome: d.outcome ?? "", from: field(d.firstUs, false), to: field(d.lastUs, true) });
+    setDraft({
+      ...EMPTY,
+      ip: d.sourceIp,
+      kind: d.kind ?? "",
+      outcome: d.outcome ?? "",
+      alerts: d.sourceAlert ? "1" : "",
+      from: usToField(d.firstUs, false, utc),
+      to: usToField(d.lastUs, true, utc),
+    });
     setFlow(null);
     setSelected(null);
     setView("events");
+  };
+
+  /** Chemin d'attaque : toutes les alertes de la période, en chronologie ou sur le graphe. */
+  const showPath = (fromUs: number, toUs: number, target: "events" | "graph") => {
+    setDraft({ ...EMPTY, alerts: "1", from: usToField(fromUs, false, utc), to: usToField(toUs, true, utc) });
+    setFlow(null);
+    setSelected(null);
+    setView(target);
   };
   const [filter, setFilter] = useState<EventFilter>({});
   const [total, setTotal] = useState<number | null>(null);
@@ -295,6 +313,15 @@ export function TimelinePage({ id }: { id: number }) {
           ]}
         />
         <Select
+          label="Signalement"
+          value={draft.alerts}
+          onChange={set("alerts")}
+          options={[
+            { value: "", label: "Tous" },
+            { value: "1", label: "Alertes de la source" },
+          ]}
+        />
+        <Select
           label="Heure"
           value={draft.time}
           onChange={set("time")}
@@ -355,7 +382,7 @@ export function TimelinePage({ id }: { id: number }) {
       {view === "groups" ? (
         <GroupsView investigationId={id} filter={filter} utc={utc} onPivot={pivot} />
       ) : view === "detections" ? (
-        <DetectionsView investigationId={id} utc={utc} onOpen={openDetection} />
+        <DetectionsView investigationId={id} utc={utc} onOpen={openDetection} onShowPath={showPath} />
       ) : view === "graph" ? (
         <div className="timeline-graph">
           <EntityGraph investigationId={id} filter={filter} onPivot={pivot} />
